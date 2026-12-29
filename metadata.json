@@ -1,0 +1,6 @@
+{
+  "name": "Bitveda",
+  "description": "Fast, zero-platform-fee USDT (TRC20) to INR exchange platform with instant bank and UPI estimates, interactive conversion workflow, referral program, and searchable FAQ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

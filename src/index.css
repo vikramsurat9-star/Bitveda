@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand: #0b52f5;
+  --color-brand-hover: #0842cc;
+  --color-brand-soft: #eef4ff;
+  --color-ink: #0b1220;
+  --color-slate-body: #526075;
+  --color-navy-surface: #081024;
+  --color-navy-card: #111c36;
+  --color-usdt: #059669;
+  --color-usdt-soft: #ecfdf5;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: #ffffff;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+:root {
+  --bv-primary: #0b52f5;
+  --bv-primary-hover: #0842cc;
+  --bv-primary-soft: #eef4ff;
+  --bv-primary-soft-2: #f4f8ff;
+  --bv-primary-glow: rgba(11, 82, 245, 0.16);
+  --bv-primary-cta-shadow: rgba(11, 82, 245, 0.5);
+  --bv-accent: #059669;
+  --bv-accent-soft: #ecfdf5;
+  --bv-accent-glow: rgba(5, 150, 105, 0.14);
+  --bv-bg: #ffffff;
+  --bv-surface: #f8fbff;
+  --bv-ink: #0b1220;
+  --bv-footer-bg: #081024;
+  --bv-footer-card: #111c36;
+}
+
+.hero-atmosphere {
+  background:
+    radial-gradient(62% 72% at 6% 18%, var(--bv-primary-glow) 0%, rgba(255, 255, 255, 0) 68%),
+    radial-gradient(48% 58% at 94% 12%, var(--bv-accent-glow) 0%, rgba(255, 255, 255, 0) 65%),
+    linear-gradient(180deg, var(--bv-surface) 0%, var(--bv-bg) 100%);
+}
+
+/* Dynamic storefront color overrides (scoped so Admin Panel remains crisp and legible) */
+.bv-storefront-theme {
+  background-color: var(--bv-bg);
+  color: var(--bv-ink);
+}
+
+.bv-storefront-theme .bg-\[\#0B52F5\],
+.bv-storefront-theme .bg-\[\#2563EB\] {
+  background-color: var(--bv-primary);
+}
+.bv-storefront-theme .hover\:bg-\[\#0842CC\]:hover {
+  background-color: var(--bv-primary-hover);
+}
+.bv-storefront-theme .text-\[\#0B52F5\] {
+  color: var(--bv-primary);
+}
+.bv-storefront-theme .hover\:text-\[\#0B52F5\]:hover {
+  color: var(--bv-primary);
+}
+.bv-storefront-theme .border-\[\#0B52F5\],
+.bv-storefront-theme .hover\:border-\[\#0B52F5\]:hover,
+.bv-storefront-theme .focus\:border-\[\#0B52F5\]:focus {
+  border-color: var(--bv-primary);
+}
+.bv-storefront-theme .ring-\[\#0B52F5\],
+.bv-storefront-theme .focus-visible\:ring-\[\#0B52F5\]:focus-visible {
+  --tw-ring-color: var(--bv-primary);
+}
+.bv-storefront-theme .bg-\[\#EEF4FF\] {
+  background-color: var(--bv-primary-soft);
+}
+.bv-storefront-theme .bg-\[\#F4F8FF\],
+.bv-storefront-theme .hover\:bg-\[\#F4F8FF\]:hover {
+  background-color: var(--bv-primary-soft-2);
+}
+
+.bv-storefront-theme .bg-\[\#059669\] {
+  background-color: var(--bv-accent);
+}
+.bv-storefront-theme .text-\[\#059669\] {
+  color: var(--bv-accent);
+}
+.bv-storefront-theme .border-\[\#059669\],
+.bv-storefront-theme .hover\:border-\[\#059669\]:hover,
+.bv-storefront-theme .focus\:border-\[\#059669\]:focus {
+  border-color: var(--bv-accent);
+}
+.bv-storefront-theme .ring-\[\#059669\] {
+  --tw-ring-color: var(--bv-accent);
+}
+.bv-storefront-theme .bg-\[\#ECFDF5\] {
+  background-color: var(--bv-accent-soft);
+}
+
+.bv-storefront-theme .text-\[\#0B1220\],
+.bv-storefront-theme .hover\:text-\[\#0B1220\]:hover {
+  color: var(--bv-ink);
+}
+.bv-storefront-theme .bg-\[\#FAFCFF\],
+.bv-storefront-theme .bg-\[\#F8FBFF\],
+.bv-storefront-theme .bg-\[\#F5F7FB\] {
+  background-color: var(--bv-surface);
+}
+.bv-storefront-theme .bg-\[\#081024\] {
+  background-color: var(--bv-footer-bg);
+}
+.bv-storefront-theme .bg-\[\#111C36\],
+.bv-storefront-theme .bg-\[\#0F1933\] {
+  background-color: var(--bv-footer-card);
+}
+
+.bv-storefront-theme .from-\[\#F8FBFF\] {
+  --tw-gradient-from: var(--bv-surface);
+}
+.bv-storefront-theme .to-\[\#F4F8FF\] {
+  --tw-gradient-to: var(--bv-primary-soft-2);
+}
+
+.rate-digit-cell {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.shadow-card-soft {
+  box-shadow: 0 20px 50px -24px rgba(11, 18, 32, 0.14), 0 4px 14px -4px var(--bv-primary-glow);
+}
+
+.shadow-cta {
+  box-shadow: 0 10px 24px -10px var(--bv-primary-cta-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

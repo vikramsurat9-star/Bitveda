@@ -1,0 +1,670 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private Bitveda user profile stored under /users/{userId}. Contains PII restricted to owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "mobile": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 15,
+          "pattern": "^(|[6-9][0-9]{9})$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "referralCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "mobile", "email", "referralCode", "createdAt", "updatedAt"]
+    },
+    "DepositSettings": {
+      "title": "Deposit Settings",
+      "description": "Global TRC20/network deposit wallet address and min/max USDT limits configured by admins.",
+      "type": "object",
+      "properties": {
+        "networkLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "walletAddress": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 120
+        },
+        "minUsdt": {
+          "type": "number"
+        },
+        "maxUsdt": {
+          "type": "number"
+        },
+        "receivingAccountName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "receivingNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["networkLabel", "walletAddress", "minUsdt", "maxUsdt", "receivingAccountName", "receivingNote", "updatedAt"]
+    },
+    "PaymentOption": {
+      "title": "Payment Option",
+      "description": "Editable payout rail configured in the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "railType": {
+          "type": "string",
+          "enum": ["bank", "upi"]
+        },
+        "rate": {
+          "type": "number"
+        },
+        "feePercent": {
+          "type": "number"
+        },
+        "processingTime": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "upiId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "upiQrImageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "label", "railType", "rate", "feePercent", "processingTime", "instructions", "enabled", "updatedAt"]
+    },
+    "BuySettings": {
+      "title": "Buy Settings",
+      "description": "Global Buy USDT rate, INR limits, and admin-editable UPI ID & QR code configuration.",
+      "type": "object",
+      "properties": {
+        "buyRate": {
+          "type": "number"
+        },
+        "minBuyInr": {
+          "type": "number"
+        },
+        "maxBuyInr": {
+          "type": "number"
+        },
+        "upiId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 100
+        },
+        "upiPayeeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "upiQrImageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "upiNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["buyRate", "minBuyInr", "maxBuyInr", "upiId", "upiPayeeName", "upiQrImageUrl", "upiNote", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "Site Settings",
+      "description": "Admin-customizable brand text, hero copy, announcement banner, footer copy, and HTTPS image URLs.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "logoImageUrl": { "type": "string", "maxLength": 500 },
+        "bannerText": { "type": "string", "maxLength": 220 },
+        "heroEyebrow": { "type": "string", "maxLength": 100 },
+        "heroTitle": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "heroHighlight": { "type": "string", "maxLength": 100 },
+        "heroSubtitle": { "type": "string", "maxLength": 350 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "heroImageAlt": { "type": "string", "maxLength": 120 },
+        "promoHeading": { "type": "string", "maxLength": 100 },
+        "promoDescription": { "type": "string", "maxLength": 260 },
+        "promoImageUrl": { "type": "string", "maxLength": 500 },
+        "footerTagline": { "type": "string", "maxLength": 280 },
+        "footerCopyright": { "type": "string", "maxLength": 180 },
+        "primaryColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "primaryHoverColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "backgroundColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "surfaceColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "textColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "footerBgColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "logoImageUrl",
+        "bannerText",
+        "heroEyebrow",
+        "heroTitle",
+        "heroHighlight",
+        "heroSubtitle",
+        "heroImageUrl",
+        "heroImageAlt",
+        "promoHeading",
+        "promoDescription",
+        "promoImageUrl",
+        "footerTagline",
+        "footerCopyright",
+        "updatedAt"
+      ]
+    },
+    "BuyOrder": {
+      "title": "Buy Order",
+      "description": "USDT purchase request paid via UPI and verified by an admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "buyerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "inrAmount": {
+          "type": "number"
+        },
+        "buyRate": {
+          "type": "number"
+        },
+        "usdtAmount": {
+          "type": "number"
+        },
+        "network": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "receivingWalletAddress": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 120
+        },
+        "upiId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 100
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["upi", "wallet"]
+        },
+        "walletTxId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "utrRef": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Awaiting Verification", "Processing", "Completed", "Rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "buyerName",
+        "inrAmount",
+        "buyRate",
+        "usdtAmount",
+        "network",
+        "receivingWalletAddress",
+        "upiId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SellOrder": {
+      "title": "Sell Order",
+      "description": "USDT deposit request created by a trader and settled to their Bitveda INR Wallet by an admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "usdtAmount": {
+          "type": "number"
+        },
+        "rate": {
+          "type": "number"
+        },
+        "inrAmount": {
+          "type": "number"
+        },
+        "payoutMethod": {
+          "type": "string",
+          "enum": ["bank", "upi"]
+        },
+        "paymentOptionId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "paymentOptionLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "feePercent": {
+          "type": "number"
+        },
+        "beneficiaryName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "accountIdentifier": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "ifscCode": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "network": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "depositAddress": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 120
+        },
+        "txHash": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "creditedToWallet": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Awaiting Deposit", "Confirming", "Settled", "Rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "usdtAmount",
+        "rate",
+        "inrAmount",
+        "payoutMethod",
+        "beneficiaryName",
+        "accountIdentifier",
+        "network",
+        "depositAddress",
+        "creditedToWallet",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WalletTransaction": {
+      "title": "Wallet Transaction",
+      "description": "Ledger entry for INR Wallet credits (admin-only on order settlement) and bank/UPI withdrawal requests.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["credit", "withdrawal"]
+        },
+        "amountInr": {
+          "type": "number"
+        },
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "payoutMethod": {
+          "type": "string",
+          "enum": ["bank", "upi"]
+        },
+        "paymentOptionLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "beneficiaryName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "accountIdentifier": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "ifscCode": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Credited", "Pending", "Processing", "Paid", "Rejected"]
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "type", "amountInr", "description", "status", "createdAt", "updatedAt"]
+    },
+    "RateAlert": {
+      "title": "Rate Alert Subscription",
+      "description": "Email address subscribed to Bitveda rate alert updates.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "AdminMember": {
+      "title": "Admin Member",
+      "description": "Trusted allowlist record granting admin console access.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "SupportThread": {
+      "title": "Support Thread",
+      "description": "Live support chat conversation thread owned by a signed-in user and answered by admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "lastMessage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "lastSender": {
+          "type": "string",
+          "enum": ["user", "admin"]
+        },
+        "unreadForAdmin": {
+          "type": "number"
+        },
+        "unreadForUser": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "userName", "userEmail", "lastMessage", "lastSender", "unreadForAdmin", "unreadForUser", "status", "createdAt", "updatedAt"]
+    },
+    "SupportMessage": {
+      "title": "Support Message",
+      "description": "Individual immutable message within a user's support chat thread.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["user", "admin"]
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "sender", "senderName", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/deposit": {
+      "schema": { "$ref": "#/entities/DepositSettings" },
+      "description": "Global network deposit wallet and min/max USDT settings (public read, admin write)."
+    },
+    "/settings/buy": {
+      "schema": { "$ref": "#/entities/BuySettings" },
+      "description": "Global Buy USDT rate, INR limits, and UPI ID/QR settings (public read, admin write)."
+    },
+    "/settings/site": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Customizable site text copy, announcement banner, and HTTPS image URLs (public read, admin write)."
+    },
+    "/paymentOptions/{optionId}": {
+      "schema": { "$ref": "#/entities/PaymentOption" },
+      "description": "Editable bank/UPI payout rails and rates (public read, admin write)."
+    },
+    "/buyOrders/{buyOrderId}": {
+      "schema": { "$ref": "#/entities/BuyOrder" },
+      "description": "Buy USDT orders paid via UPI, scoped to owner or admin."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Admin role allowlist (admin read/write only)."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles containing PII (owner or admin read; owner create/update)."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/SellOrder" },
+      "description": "Sell USDT deposit orders scoped to owner or admin."
+    },
+    "/walletTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "INR wallet credits (admin-only atomic batch) and withdrawal requests (owner create as Pending, admin settle/reject)."
+    },
+    "/rateAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/RateAlert" },
+      "description": "Rate alert email subscriptions (write-only for visitors, read/delete for admin)."
+    },
+    "/supportThreads/{userId}": {
+      "schema": { "$ref": "#/entities/SupportThread" },
+      "description": "Live support chat thread metadata (owner get/create/update; admin list/get/update/delete)."
+    },
+    "/supportThreads/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Immutable live support chat messages scoped to thread owner or admin."
+    }
+  }
+}
