@@ -1,10 +1,23 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import fallbackFirebaseConfig from '../../firebase-applet-config.json';
+import { resolveFirebaseConfig } from './firebaseConfig';
 
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+const resolvedFirebase = resolveFirebaseConfig(import.meta.env, fallbackFirebaseConfig);
+
+if (resolvedFirebase.missingRequiredKeys.length > 0) {
+  console.error(
+    `Incomplete VITE_FIREBASE_* configuration. Missing: ${resolvedFirebase.missingRequiredKeys.join(
+      ', '
+    )}. Falling back to bundled firebase-applet-config.json.`
+  );
+}
+
+const app = initializeApp(resolvedFirebase.config);
+export const db = resolvedFirebase.databaseId
+  ? getFirestore(app, resolvedFirebase.databaseId)
+  : getFirestore(app);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
