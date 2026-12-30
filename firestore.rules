@@ -168,6 +168,19 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidBannerSlide(data) {
+      return data.keys().hasAll(['id', 'imageUrl', 'title', 'linkUrl', 'order', 'enabled', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'imageUrl', 'title', 'linkUrl', 'order', 'enabled', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidString(data.imageUrl, 10, 500)
+        && data.imageUrl.matches('^https://.+')
+        && isValidString(data.title, 0, 80)
+        && isValidHttpsOrEmpty(data.linkUrl, 300)
+        && data.order is number && data.order >= 0 && data.order <= 999
+        && data.enabled is bool
+        && data.updatedAt is timestamp;
+    }
+
     function isValidBuyOrder(data) {
       return data.keys().hasAll([
           'id', 'userId', 'buyerName', 'inrAmount', 'buyRate', 'usdtAmount',
@@ -338,6 +351,23 @@ service cloud.firestore {
         && isValidSiteSettings(incoming())
         && incoming().updatedAt == request.time;
       allow delete: if isAdmin();
+    }
+
+    // Front-screen scrolling banner image slides; signed-in read, admin write only
+    match /bannerSlides/{slideId} {
+      allow list: if isSignedIn();
+      allow get: if isSignedIn() && isValidId(slideId);
+      allow create: if isAdmin()
+        && isValidId(slideId)
+        && isValidBannerSlide(incoming())
+        && incoming().id == slideId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(slideId)
+        && isValidBannerSlide(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(slideId);
     }
 
     // Public payout payment options; admin write only

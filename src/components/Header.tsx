@@ -12,6 +12,8 @@ interface HeaderProps {
   onOpenAuth: () => void;
   onOpenAccount: () => void;
   onOpenWallet: () => void;
+  onOpenBuy: () => void;
+  onOpenSell: () => void;
   onOpenAdmin: () => void;
 }
 
@@ -29,6 +31,8 @@ export function Header({
   onOpenAuth,
   onOpenAccount,
   onOpenWallet,
+  onOpenBuy,
+  onOpenSell,
   onOpenAdmin,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -37,7 +41,7 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:gap-8 lg:px-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#home"
@@ -49,21 +53,42 @@ export function Header({
           />
         </a>
 
-        {/* Zone 2: Clean single-line navigation links (5 concise items) */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
+        {/* Zone 2: Clean single-line navigation links */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center md:flex md:gap-3.5 lg:gap-6"
+        >
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="whitespace-nowrap shrink-0 rounded-sm text-sm font-medium text-[#526075] transition-colors hover:text-[#0B52F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5]"
+              className="whitespace-nowrap shrink-0 rounded-sm text-sm font-medium text-[#526075] transition-colors hover:text-[#0B52F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[13px] lg:text-sm"
             >
               {link.label}
             </a>
           ))}
+          {user && (
+            <>
+              <button
+                type="button"
+                onClick={onOpenBuy}
+                className="whitespace-nowrap shrink-0 rounded-sm text-sm font-semibold text-[#059669] transition-colors hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] md:text-[13px] lg:text-sm"
+              >
+                Buy USDT
+              </button>
+              <button
+                type="button"
+                onClick={onOpenSell}
+                className="whitespace-nowrap shrink-0 rounded-sm text-sm font-semibold text-[#0B52F5] transition-colors hover:text-[#0842CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[13px] lg:text-sm"
+              >
+                Sell USDT
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={onOpenWallet}
-            className="whitespace-nowrap shrink-0 rounded-sm text-sm font-medium text-[#526075] transition-colors hover:text-[#0B52F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5]"
+            className="whitespace-nowrap shrink-0 rounded-sm text-sm font-medium text-[#526075] transition-colors hover:text-[#0B52F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[13px] lg:text-sm"
           >
             Wallet
           </button>
@@ -71,7 +96,7 @@ export function Header({
             <button
               type="button"
               onClick={onOpenAdmin}
-              className="whitespace-nowrap shrink-0 rounded-sm text-sm font-medium text-[#526075] transition-colors hover:text-[#0B52F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5]"
+              className="whitespace-nowrap shrink-0 rounded-sm text-sm font-medium text-[#526075] transition-colors hover:text-[#0B52F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[13px] lg:text-sm"
             >
               Admin
             </button>
@@ -123,6 +148,30 @@ export function Header({
           className="border-t border-slate-200 bg-white px-4 py-3 md:hidden"
         >
           <div className="flex flex-col gap-1">
+            {user && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenBuy();
+                  }}
+                  className="flex h-11 items-center rounded-lg bg-emerald-50 px-3 text-left text-sm font-semibold text-[#059669] transition-colors hover:bg-emerald-100"
+                >
+                  Buy USDT
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenSell();
+                  }}
+                  className="mb-1 flex h-11 items-center rounded-lg bg-[#EEF4FF] px-3 text-left text-sm font-semibold text-[#0B52F5] transition-colors hover:bg-blue-100"
+                >
+                  Sell USDT
+                </button>
+              </>
+            )}
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}

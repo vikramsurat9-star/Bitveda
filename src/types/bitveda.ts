@@ -89,6 +89,15 @@ export interface SiteSettings {
   footerBgColor: string;
 }
 
+export interface BannerSlide {
+  id: string;
+  imageUrl: string;
+  title: string;
+  linkUrl: string;
+  order: number;
+  enabled: boolean;
+}
+
 export interface UserAccount {
   id: string;
   fullName: string;

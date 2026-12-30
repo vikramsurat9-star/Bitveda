@@ -32,6 +32,7 @@ import {
   generateReferralCode,
 } from '../utils/exchange';
 import type {
+  BannerSlide,
   BuyOrder,
   BuyOrderStatus,
   BuySettings,
@@ -347,6 +348,64 @@ export async function saveSiteSettingsToDb(settings: SiteSettings): Promise<void
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export function subscribeBannerSlides(
+  onData: (slides: BannerSlide[]) => void,
+  onError?: (err: Error) => void
+): Unsubscribe {
+  const path = 'bannerSlides';
+  const q = query(collection(db, path), orderBy('order', 'asc'), limit(20));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const items: BannerSlide[] = snap.docs.map((docSnap) => {
+        const d = docSnap.data();
+        return {
+          id: docSnap.id,
+          imageUrl: String(d.imageUrl ?? ''),
+          title: String(d.title ?? ''),
+          linkUrl: String(d.linkUrl ?? ''),
+          order: Number(d.order ?? 0),
+          enabled: Boolean(d.enabled),
+        };
+      });
+      onData(items);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (e) {
+        onError?.(e as Error);
+      }
+    }
+  );
+}
+
+export async function saveBannerSlideToDb(slide: BannerSlide): Promise<void> {
+  const path = `bannerSlides/${slide.id}`;
+  try {
+    await setDoc(doc(db, 'bannerSlides', slide.id), {
+      id: clampStr(slide.id, 128),
+      imageUrl: clampStr(slide.imageUrl, 500),
+      title: clampStr(slide.title, 80),
+      linkUrl: clampStr(slide.linkUrl, 300),
+      order: Math.max(0, Math.min(999, Math.round(Number(slide.order) || 0))),
+      enabled: Boolean(slide.enabled),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteBannerSlideFromDb(slideId: string): Promise<void> {
+  const path = `bannerSlides/${slideId}`;
+  try {
+    await deleteDoc(doc(db, 'bannerSlides', slideId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
 

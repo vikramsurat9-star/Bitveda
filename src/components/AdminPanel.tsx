@@ -19,6 +19,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 import { BitvedaWordmark } from './Icons';
 import { CustomizeSiteTab } from './CustomizeSiteTab';
+import { BannerSlidesManager } from './BannerSlidesManager';
 import { SupportMessagesTab } from './SupportMessagesTab';
 import {
   buildUpiDeepLink,
@@ -36,6 +37,7 @@ import {
   type ValidationErrors,
 } from '../utils/exchange';
 import type {
+  BannerSlide,
   BuyOrder,
   BuyOrderStatus,
   BuySettings,
@@ -72,6 +74,7 @@ interface AdminPanelProps {
   depositSettings: DepositSettings;
   buySettings: BuySettings;
   siteSettings: SiteSettings;
+  bannerSlides: BannerSlide[];
   onExit: () => void;
   onOpenAuth: () => void;
   onSignOut: () => Promise<void> | void;
@@ -94,6 +97,8 @@ interface AdminPanelProps {
   onSaveDepositSettings: (settings: DepositSettings) => void;
   onSaveBuySettings: (settings: BuySettings) => void;
   onSaveSiteSettings: (settings: SiteSettings) => Promise<void> | void;
+  onSaveBannerSlide: (slide: BannerSlide) => Promise<void> | void;
+  onDeleteBannerSlide: (slideId: string) => Promise<void> | void;
   onSavePaymentOption: (option: PaymentOption) => void;
   onTogglePaymentOption: (optionId: string) => void;
   onDeletePaymentOption: (optionId: string) => void;
@@ -168,6 +173,7 @@ export function AdminPanel({
   depositSettings,
   buySettings,
   siteSettings,
+  bannerSlides,
   onExit,
   onOpenAuth,
   onSignOut,
@@ -187,6 +193,8 @@ export function AdminPanel({
   onSaveDepositSettings,
   onSaveBuySettings,
   onSaveSiteSettings,
+  onSaveBannerSlide,
+  onDeleteBannerSlide,
   onSavePaymentOption,
   onTogglePaymentOption,
   onDeletePaymentOption,
@@ -1972,10 +1980,17 @@ export function AdminPanel({
 
             {/* CUSTOMIZE SITE TAB */}
             {activeTab === 'customize' && (
-              <CustomizeSiteTab
-                siteSettings={siteSettings}
-                onSaveSiteSettings={onSaveSiteSettings}
-              />
+              <div className="space-y-6">
+                <BannerSlidesManager
+                  slides={bannerSlides}
+                  onSaveSlide={onSaveBannerSlide}
+                  onDeleteSlide={onDeleteBannerSlide}
+                />
+                <CustomizeSiteTab
+                  siteSettings={siteSettings}
+                  onSaveSiteSettings={onSaveSiteSettings}
+                />
+              </div>
             )}
           </div>
         </main>

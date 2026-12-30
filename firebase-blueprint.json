@@ -224,6 +224,21 @@
         "updatedAt"
       ]
     },
+    "BannerSlide": {
+      "title": "Banner Slide",
+      "description": "Admin-managed scrolling banner image displayed at the top of the front screen for signed-in users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "imageUrl": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "title": { "type": "string", "maxLength": 80 },
+        "linkUrl": { "type": "string", "maxLength": 300 },
+        "order": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "imageUrl", "title", "linkUrl", "order", "enabled", "updatedAt"]
+    },
     "BuyOrder": {
       "title": "Buy Order",
       "description": "USDT purchase request paid via UPI and verified by an admin.",
@@ -629,6 +644,10 @@
     "/settings/site": {
       "schema": { "$ref": "#/entities/SiteSettings" },
       "description": "Customizable site text copy, announcement banner, and HTTPS image URLs (public read, admin write)."
+    },
+    "/bannerSlides/{slideId}": {
+      "schema": { "$ref": "#/entities/BannerSlide" },
+      "description": "Scrolling front-screen banner image slides (signed-in read, admin write)."
     },
     "/paymentOptions/{optionId}": {
       "schema": { "$ref": "#/entities/PaymentOption" },

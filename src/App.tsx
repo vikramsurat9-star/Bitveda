@@ -16,6 +16,7 @@ import { WalletDrawer } from './components/WalletDrawer';
 import { SupportDrawer } from './components/SupportDrawer';
 import { LegalModal } from './components/LegalModal';
 import { AdminPanel } from './components/AdminPanel';
+import { FrontBannerCarousel } from './components/FrontBannerCarousel';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import { auth, isAdminEmail, testConnection } from './lib/firebase';
 import {
@@ -24,6 +25,7 @@ import {
   createBuyOrderWithWalletAtomic,
   createOrderInDb,
   createWithdrawalInDb,
+  deleteBannerSlideFromDb,
   deleteBuyOrderFromDb,
   deleteOrderFromDb,
   deletePaymentOptionFromDb,
@@ -32,6 +34,7 @@ import {
   ensureUserProfile,
   markSupportThreadReadByAdmin,
   markSupportThreadReadByUser,
+  saveBannerSlideToDb,
   saveBuySettingsToDb,
   saveDepositSettingsToDb,
   savePaymentOptionToDb,
@@ -41,6 +44,7 @@ import {
   sendAdminSupportReply,
   sendUserSupportMessage,
   settleOrderAndCreditWalletAtomic,
+  subscribeBannerSlides,
   subscribeBuyOrders,
   subscribeBuySettings,
   subscribeDepositSettings,
@@ -68,6 +72,7 @@ import {
   normalizeHexColor,
 } from './utils/exchange';
 import type {
+  BannerSlide,
   BuyOrder,
   BuyOrderStatus,
   BuySettings,
@@ -116,6 +121,7 @@ export default function App() {
   const [depositSettings, setDepositSettings] = useState<DepositSettings>(DEFAULT_DEPOSIT_SETTINGS);
   const [buySettings, setBuySettings] = useState<BuySettings>(DEFAULT_BUY_SETTINGS);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
+  const [bannerSlides, setBannerSlides] = useState<BannerSlide[]>([]);
   const [promoImgFailed, setPromoImgFailed] = useState(false);
   const [subscribedEmail, setSubscribedEmail] = useState<string | null>(null);
 
@@ -263,6 +269,7 @@ export default function App() {
         setSupportThreads([]);
         setUserSupportThread(null);
         setUserSupportMessages([]);
+        setBannerSlides([]);
         setAuthReady(true);
         return;
       }
@@ -346,6 +353,13 @@ export default function App() {
       }
     );
 
+    const unsubBannerSlides = subscribeBannerSlides(
+      (nextSlides) => setBannerSlides(nextSlides),
+      () => {
+        // Keep current slides on transient read errors
+      }
+    );
+
     const unsubAdminThreads = isAdmin
       ? subscribeSupportThreadsForAdmin(
           (threads) => setSupportThreads(threads),
@@ -359,6 +373,7 @@ export default function App() {
       unsubTx();
       unsubUserThread();
       unsubUserMsgs();
+      unsubBannerSlides();
       unsubAdminThreads?.();
     };
   }, [authReady, firebaseUid, isAdmin]);
@@ -616,6 +631,25 @@ export default function App() {
     }
   };
 
+  const handleSaveBannerSlide = async (slide: BannerSlide) => {
+    try {
+      await saveBannerSlideToDb(slide);
+      showToast('Banner slide saved to Firestore.');
+    } catch (err) {
+      showToast('Unable to save banner slide.');
+      throw err;
+    }
+  };
+
+  const handleDeleteBannerSlide = async (slideId: string) => {
+    try {
+      await deleteBannerSlideFromDb(slideId);
+      showToast('Banner slide removed.');
+    } catch {
+      showToast('Unable to remove banner slide.');
+    }
+  };
+
   const handleSavePaymentOption = async (option: PaymentOption) => {
     try {
       await savePaymentOptionToDb(option);
@@ -744,6 +778,7 @@ export default function App() {
           depositSettings={depositSettings}
           buySettings={buySettings}
           siteSettings={siteSettings}
+          bannerSlides={bannerSlides}
           onExit={handleExitAdmin}
           onOpenAuth={() => setAuthOpen(true)}
           onSignOut={handleSignOut}
@@ -763,6 +798,8 @@ export default function App() {
           onSaveDepositSettings={handleSaveDepositSettings}
           onSaveBuySettings={handleSaveBuySettings}
           onSaveSiteSettings={handleSaveSiteSettings}
+          onSaveBannerSlide={handleSaveBannerSlide}
+          onDeleteBannerSlide={handleDeleteBannerSlide}
           onSavePaymentOption={handleSavePaymentOption}
           onTogglePaymentOption={handleTogglePaymentOption}
           onDeletePaymentOption={handleDeletePaymentOption}
@@ -805,10 +842,13 @@ export default function App() {
         }}
         onOpenAccount={() => setAccountOpen(true)}
         onOpenWallet={() => setWalletOpen(true)}
+        onOpenBuy={() => setBuyOpen(true)}
+        onOpenSell={() => setSellOpen(true)}
         onOpenAdmin={handleOpenAdmin}
       />
 
       <main>
+        {user && <FrontBannerCarousel slides={bannerSlides} />}
         <HeroSection
           paymentOptions={paymentOptions}
           depositSettings={depositSettings}
