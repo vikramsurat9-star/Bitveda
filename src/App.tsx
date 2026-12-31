@@ -855,19 +855,21 @@ export default function App() {
 
       <main>
         {user && <FrontBannerCarousel slides={bannerSlides} />}
-        {user && (
-          <HomeWalletSection
-            user={user}
-            transactions={walletTransactions}
-            walletBgColor={normalizeHexColor(
-              siteSettings.walletBgColor,
-              DEFAULT_SITE_SETTINGS.walletBgColor
-            )}
-            onOpenWallet={() => setWalletOpen(true)}
-            onOpenBuy={() => setBuyOpen(true)}
-            onOpenSell={() => setSellOpen(true)}
-          />
-        )}
+        <HomeWalletSection
+          user={user}
+          transactions={walletTransactions}
+          walletBgColor={normalizeHexColor(
+            siteSettings.walletBgColor,
+            DEFAULT_SITE_SETTINGS.walletBgColor
+          )}
+          onOpenWallet={() => setWalletOpen(true)}
+          onOpenBuy={() => setBuyOpen(true)}
+          onOpenSell={() => setSellOpen(true)}
+          onOpenAuth={() => {
+            setPendingAction('wallet');
+            setAuthOpen(true);
+          }}
+        />
         <HeroSection
           paymentOptions={paymentOptions}
           depositSettings={depositSettings}
@@ -1003,6 +1005,10 @@ export default function App() {
         user={user}
         transactions={walletTransactions}
         paymentOptions={paymentOptions}
+        walletBgColor={normalizeHexColor(
+          siteSettings.walletBgColor,
+          DEFAULT_SITE_SETTINGS.walletBgColor
+        )}
         onClose={() => setWalletOpen(false)}
         onWithdraw={handleCreateWithdrawal}
         onOpenSell={() => setSellOpen(true)}

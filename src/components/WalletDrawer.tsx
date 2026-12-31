@@ -10,8 +10,11 @@ import {
 } from 'lucide-react';
 import {
   calculateWalletBalance,
+  DEFAULT_SITE_SETTINGS,
   formatInr,
   generateWithdrawalId,
+  isLightHexColor,
+  normalizeHexColor,
   validateWithdrawalForm,
   type ValidationErrors,
 } from '../utils/exchange';
@@ -22,6 +25,7 @@ interface WalletDrawerProps {
   user: UserAccount | null;
   transactions: WalletTransaction[];
   paymentOptions: PaymentOption[];
+  walletBgColor?: string;
   onClose: () => void;
   onWithdraw: (tx: WalletTransaction) => Promise<void> | void;
   onOpenSell: () => void;
@@ -52,6 +56,7 @@ export function WalletDrawer({
   user,
   transactions,
   paymentOptions,
+  walletBgColor,
   onClose,
   onWithdraw,
   onOpenSell,
@@ -96,6 +101,11 @@ export function WalletDrawer({
   if (!open) return null;
 
   const balance = calculateWalletBalance(transactions);
+  const safeWalletBg = normalizeHexColor(
+    walletBgColor ?? DEFAULT_SITE_SETTINGS.walletBgColor,
+    DEFAULT_SITE_SETTINGS.walletBgColor
+  );
+  const isLightCard = isLightHexColor(safeWalletBg);
   const activeOption =
     availableOptions.find((o) => o.id === selectedOptionId) ?? availableOptions[0];
   const payoutMethod: PayoutMethod = activeOption?.railType ?? 'bank';
@@ -195,33 +205,68 @@ export function WalletDrawer({
           ) : (
             <>
           {/* Balance Summary Card */}
-          <div className="rounded-2xl bg-[#081024] p-5 text-white">
-            <p className="text-[11px] font-semibold tracking-[0.06em] text-blue-300 uppercase">
+          <div
+            style={{ backgroundColor: safeWalletBg }}
+            className={`rounded-2xl p-5 ${
+              isLightCard
+                ? 'border border-slate-200/80 text-[#0B1220]'
+                : 'text-white'
+            }`}
+          >
+            <p
+              className={`text-[11px] font-semibold tracking-[0.06em] uppercase ${
+                isLightCard ? 'text-[#0B52F5]' : 'text-blue-300'
+              }`}
+            >
               Available Balance
             </p>
             <p
               data-testid="wallet-available-balance"
-              className="mt-1.5 font-mono text-3xl font-extrabold tracking-tight text-white tabular-nums"
+              className={`mt-1.5 font-mono text-3xl font-extrabold tracking-tight tabular-nums ${
+                isLightCard ? 'text-[#0B1220]' : 'text-white'
+              }`}
             >
               {formatInr(balance.availableInr)}
             </p>
 
-            <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/10 pt-3.5 text-xs">
+            <div
+              className={`mt-4 grid grid-cols-3 gap-2 border-t pt-3.5 text-xs ${
+                isLightCard ? 'border-slate-900/10' : 'border-white/10'
+              }`}
+            >
               <div>
-                <p className="text-[10px] text-slate-400">Pending</p>
-                <p className="mt-0.5 font-mono font-semibold text-amber-300 tabular-nums">
+                <p className={`text-[10px] ${isLightCard ? 'text-slate-600' : 'text-slate-400'}`}>
+                  Pending
+                </p>
+                <p
+                  className={`mt-0.5 font-mono font-semibold tabular-nums ${
+                    isLightCard ? 'text-amber-700' : 'text-amber-300'
+                  }`}
+                >
                   {formatInr(balance.pendingWithdrawalInr)}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] text-slate-400">Credited</p>
-                <p className="mt-0.5 font-mono font-semibold text-emerald-300 tabular-nums">
+                <p className={`text-[10px] ${isLightCard ? 'text-slate-600' : 'text-slate-400'}`}>
+                  Credited
+                </p>
+                <p
+                  className={`mt-0.5 font-mono font-semibold tabular-nums ${
+                    isLightCard ? 'text-emerald-700' : 'text-emerald-300'
+                  }`}
+                >
                   {formatInr(balance.totalCreditedInr)}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] text-slate-400">Withdrawn</p>
-                <p className="mt-0.5 font-mono font-semibold text-slate-200 tabular-nums">
+                <p className={`text-[10px] ${isLightCard ? 'text-slate-600' : 'text-slate-400'}`}>
+                  Withdrawn
+                </p>
+                <p
+                  className={`mt-0.5 font-mono font-semibold tabular-nums ${
+                    isLightCard ? 'text-slate-900' : 'text-slate-200'
+                  }`}
+                >
                   {formatInr(balance.totalWithdrawnInr)}
                 </p>
               </div>
@@ -260,7 +305,11 @@ export function WalletDrawer({
                     onClose();
                     onOpenSell();
                   }}
-                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-white/10"
+                  className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition-colors ${
+                    isLightCard
+                      ? 'border-slate-900/15 bg-slate-900/5 text-[#0B1220] hover:bg-slate-900/10'
+                      : 'border-white/20 bg-white/5 text-white hover:bg-white/10'
+                  }`}
                 >
                   <ArrowDownLeft className="h-4 w-4" aria-hidden="true" />
                   <span>Sell USDT</span>

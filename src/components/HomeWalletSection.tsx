@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
+  LogIn,
   Wallet,
 } from 'lucide-react';
 import {
@@ -17,12 +18,13 @@ import {
 import type { UserAccount, WalletTransaction } from '../types/bitveda';
 
 interface HomeWalletSectionProps {
-  user: UserAccount;
+  user: UserAccount | null;
   transactions: WalletTransaction[];
   walletBgColor?: string;
   onOpenWallet: () => void;
   onOpenBuy: () => void;
   onOpenSell: () => void;
+  onOpenAuth: () => void;
 }
 
 function formatShortDate(iso: string): string {
@@ -60,6 +62,7 @@ export function HomeWalletSection({
   onOpenWallet,
   onOpenBuy,
   onOpenSell,
+  onOpenAuth,
 }: HomeWalletSectionProps) {
   const [hidden, setHidden] = useState(false);
   const balance = calculateWalletBalance(transactions);
@@ -93,10 +96,72 @@ export function HomeWalletSection({
   const creditedValue = isLight ? 'text-emerald-700' : 'text-emerald-300';
   const withdrawnValue = isLight ? 'text-slate-900' : 'text-slate-100';
 
+  if (!user) {
+    return (
+      <section
+        aria-label="INR Wallet"
+        className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-5 lg:px-8"
+      >
+        <div
+          data-testid="home-wallet-card"
+          style={{ backgroundColor: safeBg }}
+          className={`rounded-2xl px-5 py-4 shadow-card-soft sm:px-7 sm:py-5 ${
+            isLight ? 'border border-slate-200/80' : ''
+          } ${headingText}`}
+        >
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-3.5">
+              <div
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconBox}`}
+              >
+                <Wallet className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className={`text-xs font-medium ${mutedText}`}>
+                  INR Wallet · Bank &amp; UPI Payouts
+                </p>
+                <p className={`mt-0.5 font-display text-lg font-bold tracking-tight sm:text-xl ${headingText}`}>
+                  Sign in to access your live wallet balance
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
+              <button
+                type="button"
+                onClick={onOpenBuy}
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#059669] px-4 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              >
+                <ArrowDownLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Buy USDT</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenSell}
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0B52F5] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0842CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+              >
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                <span>Sell USDT</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className={`col-span-2 inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 sm:col-span-1 ${secondaryBtn}`}
+              >
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                <span>Sign In</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       aria-label="Your INR Wallet"
-      className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-5 lg:px-8"
+      className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-5 lg:px-8"
     >
       <div
         data-testid="home-wallet-card"
@@ -140,7 +205,7 @@ export function HomeWalletSection({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
             <button
               type="button"
               onClick={onOpenBuy}
@@ -160,7 +225,7 @@ export function HomeWalletSection({
             <button
               type="button"
               onClick={onOpenWallet}
-              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 ${secondaryBtn}`}
+              className={`col-span-2 inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 sm:col-span-1 ${secondaryBtn}`}
             >
               <span>Withdraw &amp; History</span>
               <ChevronRight className="h-4 w-4" aria-hidden="true" />

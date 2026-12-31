@@ -320,7 +320,7 @@ export function CustomizeSiteTab({ siteSettings, onSaveSiteSettings }: Customize
             <ColorPickerField
               id="color-wallet-bg"
               label="Homepage Wallet Background"
-              hint="INR wallet card color after sign-in"
+              hint="Wallet card color on homepage & drawer for all users"
               value={form.walletBgColor}
               error={errors.walletBgColor}
               onChange={(next) => updateField('walletBgColor', next)}
