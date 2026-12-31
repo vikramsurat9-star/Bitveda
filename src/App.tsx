@@ -18,6 +18,7 @@ import { LegalModal } from './components/LegalModal';
 import { AdminPanel } from './components/AdminPanel';
 import { FrontBannerCarousel } from './components/FrontBannerCarousel';
 import { HomeWalletSection } from './components/HomeWalletSection';
+import { ScanPayModal } from './components/ScanPayModal';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import { auth, isAdminEmail, testConnection } from './lib/firebase';
 import {
@@ -135,10 +136,11 @@ export default function App() {
   const [sellOpen, setSellOpen] = useState(false);
   const [buyOpen, setBuyOpen] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
+  const [scanPayOpen, setScanPayOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [legalDoc, setLegalDoc] = useState<LegalDocType | null>(null);
-  const [pendingAction, setPendingAction] = useState<'sell' | 'buy' | 'account' | 'wallet' | null>(null);
+  const [pendingAction, setPendingAction] = useState<'sell' | 'buy' | 'account' | 'wallet' | 'scanPay' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (message: string) => setToast(message);
@@ -422,6 +424,8 @@ export default function App() {
       setAccountOpen(true);
     } else if (pendingAction === 'wallet') {
       setWalletOpen(true);
+    } else if (pendingAction === 'scanPay') {
+      setScanPayOpen(true);
     }
     setPendingAction(null);
   };
@@ -512,6 +516,21 @@ export default function App() {
       showToast(`Withdrawal ${tx.id} submitted to Firestore.`);
     } catch {
       showToast('Unable to submit withdrawal request.');
+    }
+  };
+
+  const handleCreateScanPay = async (tx: WalletTransaction) => {
+    if (!firebaseUid) {
+      setPendingAction('scanPay');
+      setAuthOpen(true);
+      throw new Error('Sign in required.');
+    }
+    try {
+      await createWithdrawalInDb(tx, firebaseUid);
+      showToast(`Scan & Pay request ${tx.id} submitted to Firestore.`);
+    } catch (err) {
+      showToast('Unable to submit Scan & Pay request.');
+      throw err;
     }
   };
 
@@ -863,6 +882,7 @@ export default function App() {
             DEFAULT_SITE_SETTINGS.walletBgColor
           )}
           onOpenWallet={() => setWalletOpen(true)}
+          onOpenScanPay={() => setScanPayOpen(true)}
           onOpenBuy={() => setBuyOpen(true)}
           onOpenSell={() => setSellOpen(true)}
           onOpenAuth={() => {
@@ -1013,8 +1033,22 @@ export default function App() {
         onWithdraw={handleCreateWithdrawal}
         onOpenSell={() => setSellOpen(true)}
         onOpenBuy={() => setBuyOpen(true)}
+        onOpenScanPay={() => setScanPayOpen(true)}
         onOpenAuth={() => {
           setPendingAction('wallet');
+          setAuthOpen(true);
+        }}
+      />
+
+      <ScanPayModal
+        open={scanPayOpen}
+        user={user}
+        availableBalance={walletSummary.availableInr}
+        txCount={walletTransactions.length}
+        onClose={() => setScanPayOpen(false)}
+        onSubmitWalletPayment={handleCreateScanPay}
+        onOpenAuth={() => {
+          setPendingAction('scanPay');
           setAuthOpen(true);
         }}
       />

@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   LogIn,
+  ScanLine,
   Wallet,
 } from 'lucide-react';
 import {
@@ -22,6 +23,7 @@ interface HomeWalletSectionProps {
   transactions: WalletTransaction[];
   walletBgColor?: string;
   onOpenWallet: () => void;
+  onOpenScanPay: () => void;
   onOpenBuy: () => void;
   onOpenSell: () => void;
   onOpenAuth: () => void;
@@ -60,6 +62,7 @@ export function HomeWalletSection({
   transactions,
   walletBgColor,
   onOpenWallet,
+  onOpenScanPay,
   onOpenBuy,
   onOpenSell,
   onOpenAuth,
@@ -129,6 +132,14 @@ export function HomeWalletSection({
             <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
               <button
                 type="button"
+                onClick={onOpenScanPay}
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0B52F5] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0842CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+              >
+                <ScanLine className="h-4 w-4" aria-hidden="true" />
+                <span>Scan &amp; Pay</span>
+              </button>
+              <button
+                type="button"
                 onClick={onOpenBuy}
                 className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#059669] px-4 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
               >
@@ -138,7 +149,7 @@ export function HomeWalletSection({
               <button
                 type="button"
                 onClick={onOpenSell}
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0B52F5] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0842CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+                className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 ${secondaryBtn}`}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 <span>Sell USDT</span>
@@ -146,7 +157,7 @@ export function HomeWalletSection({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className={`col-span-2 inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 sm:col-span-1 ${secondaryBtn}`}
+                className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 ${secondaryBtn}`}
               >
                 <LogIn className="h-4 w-4" aria-hidden="true" />
                 <span>Sign In</span>
@@ -205,7 +216,15 @@ export function HomeWalletSection({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
+            <button
+              type="button"
+              onClick={onOpenScanPay}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0B52F5] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0842CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+            >
+              <ScanLine className="h-4 w-4" aria-hidden="true" />
+              <span>Scan &amp; Pay</span>
+            </button>
             <button
               type="button"
               onClick={onOpenBuy}
@@ -217,7 +236,7 @@ export function HomeWalletSection({
             <button
               type="button"
               onClick={onOpenSell}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0B52F5] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0842CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 ${secondaryBtn}`}
             >
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               <span>Sell USDT</span>
@@ -225,9 +244,9 @@ export function HomeWalletSection({
             <button
               type="button"
               onClick={onOpenWallet}
-              className={`col-span-2 inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 sm:col-span-1 ${secondaryBtn}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 ${secondaryBtn}`}
             >
-              <span>Withdraw &amp; History</span>
+              <span>History</span>
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>

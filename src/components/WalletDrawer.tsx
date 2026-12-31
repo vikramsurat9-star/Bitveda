@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   Building2,
   CheckCircle2,
+  ScanLine,
   Smartphone,
   Wallet,
   X,
@@ -30,6 +31,7 @@ interface WalletDrawerProps {
   onWithdraw: (tx: WalletTransaction) => Promise<void> | void;
   onOpenSell: () => void;
   onOpenBuy: () => void;
+  onOpenScanPay?: () => void;
   onOpenAuth: () => void;
 }
 
@@ -61,6 +63,7 @@ export function WalletDrawer({
   onWithdraw,
   onOpenSell,
   onOpenBuy,
+  onOpenScanPay,
   onOpenAuth,
 }: WalletDrawerProps) {
   const enabledOptions = paymentOptions.filter((o) => o.enabled);
@@ -273,6 +276,19 @@ export function WalletDrawer({
             </div>
 
             <div className="mt-4 flex flex-col gap-2">
+              {onOpenScanPay && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenScanPay();
+                  }}
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0B52F5] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#0842CC]"
+                >
+                  <ScanLine className="h-4 w-4" aria-hidden="true" />
+                  <span>Scan &amp; Pay (UPI)</span>
+                </button>
+              )}
               {balance.availableInr > 0 && (
                 <button
                   type="button"

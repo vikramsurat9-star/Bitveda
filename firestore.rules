@@ -494,6 +494,16 @@ service cloud.firestore {
               ) ||
               (
                 ('paymentOptionLabel' in incoming()) &&
+                incoming().paymentOptionLabel == 'Scan & Pay (UPI)' &&
+                ('payoutMethod' in incoming()) &&
+                incoming().payoutMethod == 'upi' &&
+                incoming().amountInr >= 10 &&
+                incoming().amountInr <= 100000 &&
+                ('accountIdentifier' in incoming()) &&
+                incoming().accountIdentifier.size() >= 5
+              ) ||
+              (
+                ('paymentOptionLabel' in incoming()) &&
                 incoming().paymentOptionLabel == 'Wallet Payment' &&
                 incoming().amountInr > 0 &&
                 ('orderId' in incoming()) &&
