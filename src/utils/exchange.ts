@@ -63,6 +63,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   surfaceColor: '#F8FBFF',
   textColor: '#0B1220',
   footerBgColor: '#081024',
+  walletBgColor: '#081024',
 };
 
 export interface ThemePreset {
@@ -77,6 +78,7 @@ export interface ThemePreset {
     | 'surfaceColor'
     | 'textColor'
     | 'footerBgColor'
+    | 'walletBgColor'
   >;
 }
 
@@ -92,6 +94,7 @@ export const THEME_PRESETS: ThemePreset[] = [
       surfaceColor: '#F8FBFF',
       textColor: '#0B1220',
       footerBgColor: '#081024',
+      walletBgColor: '#081024',
     },
   },
   {
@@ -105,6 +108,7 @@ export const THEME_PRESETS: ThemePreset[] = [
       surfaceColor: '#F2FBF7',
       textColor: '#0B1F19',
       footerBgColor: '#062018',
+      walletBgColor: '#062018',
     },
   },
   {
@@ -118,6 +122,7 @@ export const THEME_PRESETS: ThemePreset[] = [
       surfaceColor: '#F6F7FF',
       textColor: '#11132E',
       footerBgColor: '#10122A',
+      walletBgColor: '#10122A',
     },
   },
   {
@@ -131,6 +136,7 @@ export const THEME_PRESETS: ThemePreset[] = [
       surfaceColor: '#F2FAFE',
       textColor: '#0B1924',
       footerBgColor: '#061B29',
+      walletBgColor: '#061B29',
     },
   },
   {
@@ -144,6 +150,7 @@ export const THEME_PRESETS: ThemePreset[] = [
       surfaceColor: '#FFFBF2',
       textColor: '#1F1608',
       footerBgColor: '#181209',
+      walletBgColor: '#181209',
     },
   },
   {
@@ -157,6 +164,7 @@ export const THEME_PRESETS: ThemePreset[] = [
       surfaceColor: '#FFF7F7',
       textColor: '#1A1010',
       footerBgColor: '#170E10',
+      walletBgColor: '#170E10',
     },
   },
 ];
@@ -168,6 +176,17 @@ export function isValidHexColor(val: string): boolean {
 export function normalizeHexColor(val: string, fallback: string): string {
   const trimmed = val.trim();
   return isValidHexColor(trimmed) ? trimmed.toUpperCase() : fallback.toUpperCase();
+}
+
+export function isLightHexColor(val: string): boolean {
+  if (!isValidHexColor(val)) return false;
+  const [r, g, b] = hexToRgb(val.trim());
+  const toLinear = (c: number) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  return luminance > 0.35;
 }
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -737,6 +756,7 @@ export function validateSiteSettings(settings: SiteSettings): ValidationErrors<S
   checkColor(settings.surfaceColor, 'surfaceColor', 'Surface color');
   checkColor(settings.textColor, 'textColor', 'Text color');
   checkColor(settings.footerBgColor, 'footerBgColor', 'Footer background color');
+  checkColor(settings.walletBgColor, 'walletBgColor', 'Wallet background color');
   return errors;
 }
 

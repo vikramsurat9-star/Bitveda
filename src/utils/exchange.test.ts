@@ -24,6 +24,7 @@ import {
   generateWalletPaymentId,
   generateWithdrawalId,
   isValidHexColor,
+  isLightHexColor,
   mixHexColors,
   THEME_PRESETS,
   validateBuyOrderForm,
@@ -404,6 +405,7 @@ test('validateSiteSettings guards brand name, hero title, HTTPS image URLs, and 
     primaryColor: 'blue',
     accentColor: '#123',
     footerBgColor: '#GGGGGG',
+    walletBgColor: 'not-a-hex',
   });
   assert.ok(bad.brandName);
   assert.ok(bad.heroTitle);
@@ -413,8 +415,13 @@ test('validateSiteSettings guards brand name, hero title, HTTPS image URLs, and 
   assert.ok(bad.primaryColor);
   assert.ok(bad.accentColor);
   assert.ok(bad.footerBgColor);
+  assert.ok(bad.walletBgColor);
   assert.equal(isValidHexColor('#0B52F5'), true);
   assert.equal(isValidHexColor('0B52F5'), false);
+  assert.equal(isLightHexColor('#FFFFFF'), true);
+  assert.equal(isLightHexColor('#EEF4FF'), true);
+  assert.equal(isLightHexColor('#081024'), false);
+  assert.equal(isLightHexColor('#181209'), false);
   assert.equal(mixHexColors('#FFFFFF', '#000000', 0.5), '#808080');
   assert.match(deriveHoverHex('#0B52F5'), /^#[0-9A-F]{6}$/);
 });

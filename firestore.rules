@@ -141,7 +141,7 @@ service cloud.firestore {
           'promoHeading', 'promoDescription', 'promoImageUrl',
           'footerTagline', 'footerCopyright',
           'primaryColor', 'primaryHoverColor', 'accentColor',
-          'backgroundColor', 'surfaceColor', 'textColor', 'footerBgColor',
+          'backgroundColor', 'surfaceColor', 'textColor', 'footerBgColor', 'walletBgColor',
           'updatedAt'
         ])
         && isValidString(data.brandName, 2, 40)
@@ -165,6 +165,7 @@ service cloud.firestore {
         && isOptionalHexColor(data, 'surfaceColor')
         && isOptionalHexColor(data, 'textColor')
         && isOptionalHexColor(data, 'footerBgColor')
+        && isOptionalHexColor(data, 'walletBgColor')
         && data.updatedAt is timestamp;
     }
 

@@ -3,6 +3,7 @@ import { Check, Image as ImageIcon, Palette, RotateCcw } from 'lucide-react';
 import {
   DEFAULT_SITE_SETTINGS,
   deriveHoverHex,
+  isLightHexColor,
   isValidHexColor,
   THEME_PRESETS,
   validateSiteSettings,
@@ -139,6 +140,7 @@ export function CustomizeSiteTab({ siteSettings, onSaveSiteSettings }: Customize
         surfaceColor: form.surfaceColor.trim().toUpperCase(),
         textColor: form.textColor.trim().toUpperCase(),
         footerBgColor: form.footerBgColor.trim().toUpperCase(),
+        walletBgColor: form.walletBgColor.trim().toUpperCase(),
       });
       setSaved(true);
       window.setTimeout(() => setSaved(false), 2500);
@@ -223,6 +225,7 @@ export function CustomizeSiteTab({ siteSettings, onSaveSiteSettings }: Customize
                         surfaceColor: undefined,
                         textColor: undefined,
                         footerBgColor: undefined,
+                        walletBgColor: undefined,
                       }));
                     }}
                     className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors ${
@@ -314,6 +317,14 @@ export function CustomizeSiteTab({ siteSettings, onSaveSiteSettings }: Customize
               error={errors.footerBgColor}
               onChange={(next) => updateField('footerBgColor', next)}
             />
+            <ColorPickerField
+              id="color-wallet-bg"
+              label="Homepage Wallet Background"
+              hint="INR wallet card color after sign-in"
+              value={form.walletBgColor}
+              error={errors.walletBgColor}
+              onChange={(next) => updateField('walletBgColor', next)}
+            />
           </div>
         </div>
 
@@ -353,6 +364,21 @@ export function CustomizeSiteTab({ siteSettings, onSaveSiteSettings }: Customize
                   : '#F8FBFF',
               }}
             >
+              <div
+                className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-[10px] font-semibold ${
+                  isLightHexColor(form.walletBgColor)
+                    ? 'border border-slate-200 text-[#0B1220]'
+                    : 'text-white'
+                }`}
+                style={{
+                  backgroundColor: isValidHexColor(form.walletBgColor)
+                    ? form.walletBgColor
+                    : '#081024',
+                }}
+              >
+                <span>INR Wallet</span>
+                <span className="font-mono tabular-nums">₹12,500.00</span>
+              </div>
               <p
                 className="font-display text-sm font-extrabold leading-snug"
                 style={{

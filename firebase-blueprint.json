@@ -204,6 +204,7 @@
         "surfaceColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "textColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "footerBgColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "walletBgColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [

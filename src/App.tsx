@@ -227,6 +227,10 @@ export default function App() {
       siteSettings.footerBgColor,
       DEFAULT_SITE_SETTINGS.footerBgColor
     );
+    const walletBg = normalizeHexColor(
+      siteSettings.walletBgColor,
+      footerBg
+    );
 
     root.style.setProperty('--bv-primary', primary);
     root.style.setProperty('--bv-primary-hover', primaryHover);
@@ -242,6 +246,7 @@ export default function App() {
     root.style.setProperty('--bv-ink', ink);
     root.style.setProperty('--bv-footer-bg', footerBg);
     root.style.setProperty('--bv-footer-card', mixHexColors(footerBg, '#FFFFFF', 0.92));
+    root.style.setProperty('--bv-wallet-bg', walletBg);
 
     root.style.setProperty('--color-brand', primary);
     root.style.setProperty('--color-brand-hover', primaryHover);
@@ -854,6 +859,10 @@ export default function App() {
           <HomeWalletSection
             user={user}
             transactions={walletTransactions}
+            walletBgColor={normalizeHexColor(
+              siteSettings.walletBgColor,
+              DEFAULT_SITE_SETTINGS.walletBgColor
+            )}
             onOpenWallet={() => setWalletOpen(true)}
             onOpenBuy={() => setBuyOpen(true)}
             onOpenSell={() => setSellOpen(true)}

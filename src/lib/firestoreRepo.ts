@@ -307,6 +307,9 @@ export function subscribeSiteSettings(
         surfaceColor: String(d.surfaceColor ?? DEFAULT_SITE_SETTINGS.surfaceColor),
         textColor: String(d.textColor ?? DEFAULT_SITE_SETTINGS.textColor),
         footerBgColor: String(d.footerBgColor ?? DEFAULT_SITE_SETTINGS.footerBgColor),
+        walletBgColor: String(
+          d.walletBgColor ?? d.footerBgColor ?? DEFAULT_SITE_SETTINGS.walletBgColor
+        ),
       });
     },
     (error) => {
@@ -344,6 +347,7 @@ export async function saveSiteSettingsToDb(settings: SiteSettings): Promise<void
       surfaceColor: clampStr(settings.surfaceColor, 7).toUpperCase(),
       textColor: clampStr(settings.textColor, 7).toUpperCase(),
       footerBgColor: clampStr(settings.footerBgColor, 7).toUpperCase(),
+      walletBgColor: clampStr(settings.walletBgColor, 7).toUpperCase(),
       updatedAt: serverTimestamp(),
     });
   } catch (error) {

@@ -87,6 +87,7 @@ export interface SiteSettings {
   surfaceColor: string;
   textColor: string;
   footerBgColor: string;
+  walletBgColor: string;
 }
 
 export interface BannerSlide {
