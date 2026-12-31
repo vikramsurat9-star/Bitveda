@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  isPermissionDeniedError,
   isTransientFirestoreError,
   resolveFirebaseConfig,
+  resolveProfileEmail,
   type FallbackFirebaseConfig,
 } from './firebaseConfig';
 
@@ -106,3 +108,23 @@ test('isTransientFirestoreError detects offline/unavailable errors without match
   assert.equal(isTransientFirestoreError(new Error('Missing or insufficient permissions')), false);
   assert.equal(isTransientFirestoreError(null), false);
 });
+
+test('isPermissionDeniedError detects Firestore permission errors accurately', () => {
+  assert.equal(isPermissionDeniedError({ code: 'permission-denied' }), true);
+  assert.equal(isPermissionDeniedError({ code: 'firestore/permission-denied' }), true);
+  assert.equal(isPermissionDeniedError(new Error('Missing or insufficient permissions.')), true);
+  assert.equal(isPermissionDeniedError({ code: 'unavailable', message: 'Offline' }), false);
+  assert.equal(isPermissionDeniedError(null), false);
+});
+
+test('resolveProfileEmail prefers token claim email, trims, lowercases, and clamps length', () => {
+  assert.equal(
+    resolveProfileEmail('  VikramSurat2002@GMAIL.COM ', 'other@example.com'),
+    'vikramsurat2002@gmail.com'
+  );
+  assert.equal(resolveProfileEmail(undefined, '  User@Example.Com  '), 'user@example.com');
+  assert.equal(resolveProfileEmail('', 'fallback@example.com'), 'fallback@example.com');
+  assert.equal(resolveProfileEmail('a'.repeat(200) + '@x.com', null).length, 160);
+  assert.equal(resolveProfileEmail(null, null), '');
+});
+

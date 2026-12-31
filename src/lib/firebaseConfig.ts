@@ -136,3 +136,24 @@ export function isTransientFirestoreError(error: unknown): boolean {
   );
 }
 
+export function isPermissionDeniedError(error: unknown): boolean {
+  if (!error) return false;
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code ?? '').toLowerCase()
+      : '';
+  if (code === 'permission-denied' || code.endsWith('/permission-denied')) {
+    return true;
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  return /missing or insufficient permissions|permission[-_ ]denied/i.test(message);
+}
+
+export function resolveProfileEmail(tokenEmail: unknown, userEmail?: string | null): string {
+  const fromToken = typeof tokenEmail === 'string' ? tokenEmail.trim() : '';
+  const fromUser = typeof userEmail === 'string' ? userEmail.trim() : '';
+  const chosen = fromToken || fromUser;
+  return chosen.toLowerCase().slice(0, 160);
+}
+
+

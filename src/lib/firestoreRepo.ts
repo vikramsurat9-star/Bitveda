@@ -3,6 +3,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   limit,
   onSnapshot,
@@ -24,7 +25,11 @@ import {
   isAdminEmail,
   OperationType,
 } from './firebase';
-import { isTransientFirestoreError } from './firebaseConfig';
+import {
+  isPermissionDeniedError,
+  isTransientFirestoreError,
+  resolveProfileEmail,
+} from './firebaseConfig';
 import {
   DEFAULT_BUY_SETTINGS,
   DEFAULT_DEPOSIT_SETTINGS,
@@ -115,37 +120,75 @@ export async function ensureUserProfile(firebaseUser: User): Promise<UserAccount
     createdAt: new Date().toISOString(),
   };
 
+  // Firestore rules require email_verified == true for creating/updating user profiles.
+  // Keep newly signed-up email/password accounts in memory until they verify their email.
+  if (!firebaseUser.emailVerified) {
+    return fallbackAccount;
+  }
+
   const task = (async (): Promise<UserAccount> => {
     const path = `users/${firebaseUser.uid}`;
     const ref = doc(db, 'users', firebaseUser.uid);
     const retryDelays = [700, 1600];
 
+    const mapExisting = (data: Record<string, unknown>, activeEmail: string): UserAccount => ({
+      id: String(data.uid ?? firebaseUser.uid),
+      fullName: String(data.fullName ?? fullName),
+      mobile: String(data.mobile ?? ''),
+      email: String(data.email ?? activeEmail),
+      referralCode: String(data.referralCode ?? referralCode),
+      createdAt: toIsoString(data.createdAt),
+    });
+
+    // Ensure the signed JWT ID token carries email_verified == true and the matching email claim.
+    // After email-link verification, user.emailVerified can flip true while the cached JWT is still stale.
+    let activeEmail = email;
+    try {
+      let tokenResult = await firebaseUser.getIdTokenResult();
+      if (tokenResult.claims.email_verified !== true) {
+        tokenResult = await firebaseUser.getIdTokenResult(true);
+      }
+      if (tokenResult.claims.email_verified !== true) {
+        return fallbackAccount;
+      }
+      activeEmail = resolveProfileEmail(tokenResult.claims.email, firebaseUser.email) || email;
+    } catch {
+      // Proceed with fallback email check if offline/token fetch fails transiently
+    }
+
+    const activeAccount: UserAccount = {
+      ...fallbackAccount,
+      email: activeEmail,
+      referralCode: generateReferralCode(fullName, activeEmail),
+    };
+
+    if (!activeEmail) {
+      return activeAccount;
+    }
+
+    let didRefreshForPermission = false;
+    let currentOp: OperationType = OperationType.GET;
+
     for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
       try {
+        currentOp = OperationType.GET;
         const snap = await getDoc(ref);
         if (snap.exists()) {
-          const data = snap.data();
-          return {
-            id: String(data.uid ?? firebaseUser.uid),
-            fullName: String(data.fullName ?? fullName),
-            mobile: String(data.mobile ?? ''),
-            email: String(data.email ?? email),
-            referralCode: String(data.referralCode ?? referralCode),
-            createdAt: toIsoString(data.createdAt),
-          };
+          return mapExisting(snap.data(), activeEmail);
         }
 
+        currentOp = OperationType.CREATE;
         await setDoc(ref, {
           uid: firebaseUser.uid,
           fullName,
           mobile: '',
-          email,
-          referralCode,
+          email: activeEmail,
+          referralCode: activeAccount.referralCode,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
 
-        return fallbackAccount;
+        return activeAccount;
       } catch (error) {
         if (isTransientFirestoreError(error)) {
           if (attempt < retryDelays.length) {
@@ -153,13 +196,57 @@ export async function ensureUserProfile(firebaseUser: User): Promise<UserAccount
             continue;
           }
           // Transient offline/backend hiccup — keep user signed in smoothly without crashing
-          return fallbackAccount;
+          return activeAccount;
         }
-        handleFirestoreError(error, OperationType.WRITE, path);
+
+        if (isPermissionDeniedError(error) && !didRefreshForPermission) {
+          didRefreshForPermission = true;
+          try {
+            // Force-refresh ID token and allow Firestore's auth listener a moment to pick it up
+            const freshToken = await firebaseUser.getIdTokenResult(true);
+            if (freshToken.claims.email_verified !== true) {
+              return activeAccount;
+            }
+            activeEmail = resolveProfileEmail(freshToken.claims.email, firebaseUser.email) || activeEmail;
+            activeAccount.email = activeEmail;
+            activeAccount.referralCode = generateReferralCode(fullName, activeEmail);
+
+            await new Promise((resolve) => setTimeout(resolve, 350));
+
+            // Re-check server doc in case another tab already created it (setDoc would hit update rule)
+            try {
+              const serverSnap = await getDocFromServer(ref);
+              if (serverSnap.exists()) {
+                return mapExisting(serverSnap.data(), activeEmail);
+              }
+            } catch {
+              // Ignore transient read errors and let the retry attempt handle it
+            }
+
+            currentOp = OperationType.CREATE;
+            await setDoc(ref, {
+              uid: firebaseUser.uid,
+              fullName,
+              mobile: '',
+              email: activeEmail,
+              referralCode: activeAccount.referralCode,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+            return activeAccount;
+          } catch (retryError) {
+            if (isTransientFirestoreError(retryError)) {
+              return activeAccount;
+            }
+            handleFirestoreError(retryError, currentOp, path);
+          }
+        }
+
+        handleFirestoreError(error, currentOp, path);
       }
     }
 
-    return fallbackAccount;
+    return activeAccount;
   })().finally(() => {
     inFlightProfiles.delete(firebaseUser.uid);
   });

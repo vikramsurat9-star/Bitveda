@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Check, Copy, LogOut, Trash2, Wallet, X } from 'lucide-react';
+import { Check, Copy, LogOut, MailWarning, Trash2, Wallet, X } from 'lucide-react';
 import { formatInr, formatUsdt } from '../utils/exchange';
 import type { BuyOrder, SellOrder, UserAccount } from '../types/bitveda';
 
 interface AccountDrawerProps {
   open: boolean;
   user: UserAccount | null;
+  emailVerified?: boolean;
   isAdmin: boolean;
   orders: SellOrder[];
   buyOrders: BuyOrder[];
@@ -13,6 +14,8 @@ interface AccountDrawerProps {
   onClose: () => void;
   onOpenWallet: () => void;
   onSignOut: () => void;
+  onResendVerification?: () => void;
+  onRefreshVerification?: () => void;
   onAdvanceOrderStatus: (orderId: string) => void;
   onDeleteOrder: (orderId: string) => void;
   onStartOrder: () => void;
@@ -22,6 +25,7 @@ interface AccountDrawerProps {
 export function AccountDrawer({
   open,
   user,
+  emailVerified = true,
   isAdmin,
   orders,
   buyOrders,
@@ -29,6 +33,8 @@ export function AccountDrawer({
   onClose,
   onOpenWallet,
   onSignOut,
+  onResendVerification,
+  onRefreshVerification,
   onAdvanceOrderStatus,
   onDeleteOrder,
   onStartOrder,
@@ -80,6 +86,41 @@ export function AccountDrawer({
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+          {!emailVerified && (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
+              <div className="flex items-start gap-2.5">
+                <MailWarning className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="font-bold">Verify your email address</p>
+                  <p className="mt-1 leading-relaxed text-amber-900/80">
+                    Click the verification link sent to <strong>{user.email}</strong> to unlock
+                    orders, wallet withdrawals, and support chat.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {onRefreshVerification && (
+                      <button
+                        type="button"
+                        onClick={onRefreshVerification}
+                        className="inline-flex h-8 items-center rounded-lg bg-amber-600 px-3 text-[11px] font-semibold text-white hover:bg-amber-700"
+                      >
+                        I&apos;ve Verified
+                      </button>
+                    )}
+                    {onResendVerification && (
+                      <button
+                        type="button"
+                        onClick={onResendVerification}
+                        className="inline-flex h-8 items-center rounded-lg border border-amber-300 bg-white px-3 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                      >
+                        Resend Link
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* INR Wallet Summary */}
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-[#F4F8FF] p-4">
             <div className="flex items-center gap-3">

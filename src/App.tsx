@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { onAuthStateChanged, reload, sendEmailVerification, signOut } from 'firebase/auth';
 import { Header } from './components/Header';
 import { HeroSection, type TradeMode } from './components/HeroSection';
 import { EducationalGuide } from './components/EducationalGuide';
@@ -113,6 +113,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUid, setFirebaseUid] = useState<string | null>(null);
   const [user, setUser] = useState<UserAccount | null>(null);
+  const [emailVerified, setEmailVerified] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
 
   const [orders, setOrders] = useState<SellOrder[]>([]);
@@ -272,6 +273,7 @@ export default function App() {
       if (!fbUser) {
         setFirebaseUid(null);
         setUser(null);
+        setEmailVerified(true);
         setIsAdmin(false);
         setOrders([]);
         setBuyOrders([]);
@@ -285,6 +287,7 @@ export default function App() {
       }
 
       setFirebaseUid(fbUser.uid);
+      setEmailVerified(Boolean(fbUser.emailVerified));
       // Set immediate admin flag for verified bootstrapped email so admin gate never stalls
       const emailAdmin = isAdminEmail(fbUser.email, fbUser.emailVerified);
       if (emailAdmin) {
@@ -421,6 +424,7 @@ export default function App() {
 
   const handleAuthenticated = (account: UserAccount) => {
     setUser(account);
+    setEmailVerified(Boolean(auth.currentUser?.emailVerified));
     setAuthOpen(false);
     showToast(`Welcome to Bitveda, ${account.fullName.split(/\s+/)[0]}!`);
     if (pendingAction === 'sell') {
@@ -435,6 +439,36 @@ export default function App() {
       setScanPayOpen(true);
     }
     setPendingAction(null);
+  };
+
+  const handleResendVerification = async () => {
+    const current = auth.currentUser;
+    if (!current) return;
+    try {
+      await sendEmailVerification(current);
+      showToast(`Verification link sent to ${current.email ?? 'your email'}.`);
+    } catch {
+      showToast('Unable to send verification email right now. Please wait a minute.');
+    }
+  };
+
+  const handleRefreshVerification = async () => {
+    const current = auth.currentUser;
+    if (!current) return;
+    try {
+      await reload(current);
+      if (!current.emailVerified) {
+        showToast('Email not verified yet. Open the link in your inbox first.');
+        return;
+      }
+      await current.getIdToken(true);
+      setEmailVerified(true);
+      const profile = await ensureUserProfile(current);
+      setUser(profile);
+      showToast('Email verified! Your account is now active.');
+    } catch {
+      showToast('Could not check verification status. Please try again.');
+    }
   };
 
   const handleGetReferralLink = () => {
@@ -1064,6 +1098,7 @@ export default function App() {
       <AccountDrawer
         open={accountOpen}
         user={user}
+        emailVerified={emailVerified}
         isAdmin={isAdmin}
         orders={orders}
         buyOrders={buyOrders}
@@ -1071,6 +1106,8 @@ export default function App() {
         onClose={() => setAccountOpen(false)}
         onOpenWallet={() => setWalletOpen(true)}
         onSignOut={handleSignOut}
+        onResendVerification={() => void handleResendVerification()}
+        onRefreshVerification={() => void handleRefreshVerification()}
         onAdvanceOrderStatus={handleAdvanceOrderStatus}
         onDeleteOrder={handleDeleteOrder}
         onStartOrder={() => setSellOpen(true)}
