@@ -17,6 +17,7 @@ import { SupportDrawer } from './components/SupportDrawer';
 import { LegalModal } from './components/LegalModal';
 import { AdminPanel } from './components/AdminPanel';
 import { FrontBannerCarousel } from './components/FrontBannerCarousel';
+import { HomeWalletSection } from './components/HomeWalletSection';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import { auth, isAdminEmail, testConnection } from './lib/firebase';
 import {
@@ -849,6 +850,15 @@ export default function App() {
 
       <main>
         {user && <FrontBannerCarousel slides={bannerSlides} />}
+        {user && (
+          <HomeWalletSection
+            user={user}
+            transactions={walletTransactions}
+            onOpenWallet={() => setWalletOpen(true)}
+            onOpenBuy={() => setBuyOpen(true)}
+            onOpenSell={() => setSellOpen(true)}
+          />
+        )}
         <HeroSection
           paymentOptions={paymentOptions}
           depositSettings={depositSettings}
