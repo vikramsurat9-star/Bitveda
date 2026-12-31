@@ -867,6 +867,7 @@ export default function App() {
         }}
         onOpenAccount={() => setAccountOpen(true)}
         onOpenWallet={() => setWalletOpen(true)}
+        onOpenScanPay={() => setScanPayOpen(true)}
         onOpenBuy={() => setBuyOpen(true)}
         onOpenSell={() => setSellOpen(true)}
         onOpenAdmin={handleOpenAdmin}

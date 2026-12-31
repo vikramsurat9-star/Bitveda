@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Menu, User, UserPlus, X } from 'lucide-react';
+import { Menu, ScanLine, User, UserPlus, X } from 'lucide-react';
 import { BitvedaWordmark } from './Icons';
 import { PWAInstallButton } from './PWAInstallButton';
 import type { SiteSettings, UserAccount } from '../types/bitveda';
@@ -12,6 +12,7 @@ interface HeaderProps {
   onOpenAuth: () => void;
   onOpenAccount: () => void;
   onOpenWallet: () => void;
+  onOpenScanPay: () => void;
   onOpenBuy: () => void;
   onOpenSell: () => void;
   onOpenAdmin: () => void;
@@ -31,6 +32,7 @@ export function Header({
   onOpenAuth,
   onOpenAccount,
   onOpenWallet,
+  onOpenScanPay,
   onOpenBuy,
   onOpenSell,
   onOpenAdmin,
@@ -56,30 +58,38 @@ export function Header({
         {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center md:flex md:gap-3.5 lg:gap-6"
+          className="hidden items-center md:flex md:gap-2.5 lg:gap-5"
         >
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="whitespace-nowrap shrink-0 rounded-sm text-sm font-medium text-[#526075] transition-colors hover:text-[#0B52F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[13px] lg:text-sm"
+              className="whitespace-nowrap shrink-0 rounded-sm text-sm font-medium text-[#526075] transition-colors hover:text-[#0B52F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[12px] lg:text-sm"
             >
               {link.label}
             </a>
           ))}
+          <button
+            type="button"
+            onClick={onOpenScanPay}
+            className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-sm text-sm font-semibold text-[#0B52F5] transition-colors hover:text-[#0842CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[12px] lg:text-sm"
+          >
+            <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Scan &amp; Pay</span>
+          </button>
           {user && (
             <>
               <button
                 type="button"
                 onClick={onOpenBuy}
-                className="whitespace-nowrap shrink-0 rounded-sm text-sm font-semibold text-[#059669] transition-colors hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] md:text-[13px] lg:text-sm"
+                className="whitespace-nowrap shrink-0 rounded-sm text-sm font-semibold text-[#059669] transition-colors hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] md:text-[12px] lg:text-sm"
               >
                 Buy USDT
               </button>
               <button
                 type="button"
                 onClick={onOpenSell}
-                className="whitespace-nowrap shrink-0 rounded-sm text-sm font-semibold text-[#0B52F5] transition-colors hover:text-[#0842CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[13px] lg:text-sm"
+                className="whitespace-nowrap shrink-0 rounded-sm text-sm font-semibold text-[#0B52F5] transition-colors hover:text-[#0842CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[12px] lg:text-sm"
               >
                 Sell USDT
               </button>
@@ -88,7 +98,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenWallet}
-            className="whitespace-nowrap shrink-0 rounded-sm text-sm font-medium text-[#526075] transition-colors hover:text-[#0B52F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[13px] lg:text-sm"
+            className="whitespace-nowrap shrink-0 rounded-sm text-sm font-medium text-[#526075] transition-colors hover:text-[#0B52F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[12px] lg:text-sm"
           >
             Wallet
           </button>
@@ -96,7 +106,7 @@ export function Header({
             <button
               type="button"
               onClick={onOpenAdmin}
-              className="whitespace-nowrap shrink-0 rounded-sm text-sm font-medium text-[#526075] transition-colors hover:text-[#0B52F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[13px] lg:text-sm"
+              className="whitespace-nowrap shrink-0 rounded-sm text-sm font-medium text-[#526075] transition-colors hover:text-[#0B52F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] md:text-[12px] lg:text-sm"
             >
               Admin
             </button>
@@ -148,6 +158,17 @@ export function Header({
           className="border-t border-slate-200 bg-white px-4 py-3 md:hidden"
         >
           <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenScanPay();
+              }}
+              className="mb-1 flex h-11 items-center gap-2 rounded-lg bg-[#0B52F5] px-3 text-left text-sm font-semibold text-white transition-colors hover:bg-[#0842CC]"
+            >
+              <ScanLine className="h-4 w-4" aria-hidden="true" />
+              <span>Scan &amp; Pay (UPI)</span>
+            </button>
             {user && (
               <>
                 <button

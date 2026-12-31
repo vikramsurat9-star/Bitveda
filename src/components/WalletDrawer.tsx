@@ -194,16 +194,31 @@ export function WalletDrawer({
                 Your wallet balance, credits from settled USDT orders, and bank withdrawals are
                 stored securely in Firebase Firestore under your Google account.
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenAuth();
-                }}
-                className="mt-5 inline-flex h-10 w-full items-center justify-center rounded-xl bg-[#0B52F5] text-xs font-semibold text-white hover:bg-[#0842CC]"
-              >
-                Sign in with Google
-              </button>
+              <div className="mt-5 flex flex-col gap-2.5">
+                {onOpenScanPay && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenScanPay();
+                    }}
+                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#059669] text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+                  >
+                    <ScanLine className="h-4 w-4" aria-hidden="true" />
+                    <span>Scan &amp; Pay (UPI)</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenAuth();
+                  }}
+                  className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-[#0B52F5] text-xs font-semibold text-white hover:bg-[#0842CC]"
+                >
+                  Sign in with Google
+                </button>
+              </div>
             </div>
           ) : (
             <>
