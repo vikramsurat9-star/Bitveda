@@ -114,3 +114,25 @@ export function resolveFirebaseConfig(
     missingRequiredKeys: hasAnyRequired ? [...missingRequiredKeys] : [],
   };
 }
+
+export function isTransientFirestoreError(error: unknown): boolean {
+  if (!error) return false;
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code ?? '').toLowerCase()
+      : '';
+  if (
+    code === 'unavailable' ||
+    code === 'deadline-exceeded' ||
+    code === 'aborted' ||
+    code.endsWith('/unavailable') ||
+    code.endsWith('/deadline-exceeded')
+  ) {
+    return true;
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  return /connection failed|client is offline|could not reach cloud firestore|failed to get document because the client is offline|unavailable|networkerror|fetch failed/i.test(
+    message
+  );
+}
+

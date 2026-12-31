@@ -1,8 +1,14 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import {
+  doc,
+  getDocFromServer,
+  getFirestore,
+  initializeFirestore,
+  type Firestore,
+} from 'firebase/firestore';
 import fallbackFirebaseConfig from '../../firebase-applet-config.json';
-import { resolveFirebaseConfig } from './firebaseConfig';
+import { isTransientFirestoreError, resolveFirebaseConfig } from './firebaseConfig';
 
 const resolvedFirebase = resolveFirebaseConfig(import.meta.env, fallbackFirebaseConfig);
 
@@ -15,9 +21,23 @@ if (resolvedFirebase.missingRequiredKeys.length > 0) {
 }
 
 const app = initializeApp(resolvedFirebase.config);
-export const db = resolvedFirebase.databaseId
-  ? getFirestore(app, resolvedFirebase.databaseId)
-  : getFirestore(app);
+
+function createFirestoreInstance(): Firestore {
+  const settings = {
+    experimentalAutoDetectLongPolling: true,
+  };
+  try {
+    return resolvedFirebase.databaseId
+      ? initializeFirestore(app, settings, resolvedFirebase.databaseId)
+      : initializeFirestore(app, settings);
+  } catch {
+    return resolvedFirebase.databaseId
+      ? getFirestore(app, resolvedFirebase.databaseId)
+      : getFirestore(app);
+  }
+}
+
+export const db = createFirestoreInstance();
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
@@ -77,12 +97,13 @@ export function handleFirestoreError(
 
 export async function testConnection(): Promise<boolean> {
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    await getDocFromServer(doc(db, 'settings', 'site'));
     return true;
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
+    if (isTransientFirestoreError(error)) {
+      return false;
     }
+    console.warn('Firestore connection check warning:', error);
     return false;
   }
 }
@@ -92,3 +113,4 @@ export function isAdminEmail(email?: string | null, emailVerified?: boolean | nu
     emailVerified && email && email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
   );
 }
+

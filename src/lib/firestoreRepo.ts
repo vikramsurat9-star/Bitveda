@@ -24,6 +24,7 @@ import {
   isAdminEmail,
   OperationType,
 } from './firebase';
+import { isTransientFirestoreError } from './firebaseConfig';
 import {
   DEFAULT_BUY_SETTINGS,
   DEFAULT_DEPOSIT_SETTINGS,
@@ -97,33 +98,44 @@ export async function ensureUserProfile(firebaseUser: User): Promise<UserAccount
     return existingPromise;
   }
 
+  const email = clampStr(firebaseUser.email ?? '', 160).toLowerCase();
+  const rawName = clampStr(
+    firebaseUser.displayName ?? email.split('@')[0] ?? 'Bitveda Trader',
+    100
+  );
+  const fullName = rawName.length >= 2 ? rawName : 'Bitveda Trader';
+  const referralCode = generateReferralCode(fullName, email);
+
+  const fallbackAccount: UserAccount = {
+    id: firebaseUser.uid,
+    fullName,
+    mobile: '',
+    email,
+    referralCode,
+    createdAt: new Date().toISOString(),
+  };
+
   const task = (async (): Promise<UserAccount> => {
     const path = `users/${firebaseUser.uid}`;
     const ref = doc(db, 'users', firebaseUser.uid);
-    try {
-      return await runTransaction(db, async (tx) => {
-        const snap = await tx.get(ref);
+    const retryDelays = [700, 1600];
+
+    for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+      try {
+        const snap = await getDoc(ref);
         if (snap.exists()) {
           const data = snap.data();
           return {
-            id: data.uid,
-            fullName: data.fullName,
-            mobile: data.mobile ?? '',
-            email: data.email,
-            referralCode: data.referralCode,
+            id: String(data.uid ?? firebaseUser.uid),
+            fullName: String(data.fullName ?? fullName),
+            mobile: String(data.mobile ?? ''),
+            email: String(data.email ?? email),
+            referralCode: String(data.referralCode ?? referralCode),
             createdAt: toIsoString(data.createdAt),
           };
         }
 
-        const email = clampStr(firebaseUser.email ?? '', 160).toLowerCase();
-        const rawName = clampStr(
-          firebaseUser.displayName ?? email.split('@')[0] ?? 'Bitveda Trader',
-          100
-        );
-        const fullName = rawName.length >= 2 ? rawName : 'Bitveda Trader';
-        const referralCode = generateReferralCode(fullName, email);
-
-        tx.set(ref, {
+        await setDoc(ref, {
           uid: firebaseUser.uid,
           fullName,
           mobile: '',
@@ -133,18 +145,21 @@ export async function ensureUserProfile(firebaseUser: User): Promise<UserAccount
           updatedAt: serverTimestamp(),
         });
 
-        return {
-          id: firebaseUser.uid,
-          fullName,
-          mobile: '',
-          email,
-          referralCode,
-          createdAt: new Date().toISOString(),
-        };
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, path);
+        return fallbackAccount;
+      } catch (error) {
+        if (isTransientFirestoreError(error)) {
+          if (attempt < retryDelays.length) {
+            await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+            continue;
+          }
+          // Transient offline/backend hiccup — keep user signed in smoothly without crashing
+          return fallbackAccount;
+        }
+        handleFirestoreError(error, OperationType.WRITE, path);
+      }
     }
+
+    return fallbackAccount;
   })().finally(() => {
     inFlightProfiles.delete(firebaseUser.uid);
   });

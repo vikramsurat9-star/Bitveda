@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveFirebaseConfig, type FallbackFirebaseConfig } from './firebaseConfig';
+import {
+  isTransientFirestoreError,
+  resolveFirebaseConfig,
+  type FallbackFirebaseConfig,
+} from './firebaseConfig';
 
 const FALLBACK: FallbackFirebaseConfig = {
   apiKey: 'fallback-key',
@@ -88,4 +92,17 @@ test('reports missing required keys when env config is partial', () => {
     'VITE_FIREBASE_APP_ID',
   ]);
   assert.equal(result.config.projectId, 'fallback-project');
+});
+
+test('isTransientFirestoreError detects offline/unavailable errors without matching permission errors', () => {
+  assert.equal(isTransientFirestoreError({ code: 'unavailable', message: 'Backend down' }), true);
+  assert.equal(isTransientFirestoreError({ code: 'firestore/deadline-exceeded' }), true);
+  assert.equal(isTransientFirestoreError(new Error('Connection failed.')), true);
+  assert.equal(
+    isTransientFirestoreError(new Error('Failed to get document because the client is offline.')),
+    true
+  );
+  assert.equal(isTransientFirestoreError({ code: 'permission-denied', message: 'Denied' }), false);
+  assert.equal(isTransientFirestoreError(new Error('Missing or insufficient permissions')), false);
+  assert.equal(isTransientFirestoreError(null), false);
 });

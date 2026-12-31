@@ -21,6 +21,7 @@ import { HomeWalletSection } from './components/HomeWalletSection';
 import { ScanPayModal } from './components/ScanPayModal';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import { auth, isAdminEmail, testConnection } from './lib/firebase';
+import { isTransientFirestoreError } from './lib/firebaseConfig';
 import {
   checkIsAdmin,
   createBuyOrderInDb,
@@ -69,6 +70,7 @@ import {
   DEFAULT_DEPOSIT_SETTINGS,
   DEFAULT_PAYMENT_OPTIONS,
   DEFAULT_SITE_SETTINGS,
+  generateReferralCode,
   hexToRgba,
   mixHexColors,
   normalizeHexColor,
@@ -297,13 +299,18 @@ export default function App() {
       if (profileResult.status === 'fulfilled') {
         setUser(profileResult.value);
       } else {
-        console.error('Auth profile sync failed:', profileResult.reason);
+        if (!isTransientFirestoreError(profileResult.reason)) {
+          console.error('Auth profile sync failed:', profileResult.reason);
+        }
+        const email = (fbUser.email ?? '').trim().toLowerCase();
+        const rawName = (fbUser.displayName ?? email.split('@')[0] ?? 'Bitveda Trader').trim();
+        const fullName = rawName.length >= 2 ? rawName : 'Bitveda Trader';
         setUser({
           id: fbUser.uid,
-          fullName: fbUser.displayName ?? fbUser.email?.split('@')[0] ?? 'Bitveda Trader',
+          fullName,
           mobile: '',
-          email: fbUser.email ?? '',
-          referralCode: 'BITVEDA',
+          email,
+          referralCode: generateReferralCode(fullName, email),
           createdAt: new Date().toISOString(),
         });
       }
