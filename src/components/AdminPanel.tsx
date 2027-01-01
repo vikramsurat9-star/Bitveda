@@ -5,7 +5,6 @@ import {
   CreditCard,
   Inbox,
   LayoutDashboard,
-  MessageCircle,
   Palette,
   Pencil,
   Plus,
@@ -20,7 +19,6 @@ import { QRCodeSVG } from 'qrcode.react';
 import { BitvedaWordmark } from './Icons';
 import { CustomizeSiteTab } from './CustomizeSiteTab';
 import { BannerSlidesManager } from './BannerSlidesManager';
-import { SupportMessagesTab } from './SupportMessagesTab';
 import {
   buildUpiDeepLink,
   calculateInrEstimate,
@@ -47,8 +45,6 @@ import type {
   PayoutMethod,
   SellOrder,
   SiteSettings,
-  SupportThread,
-  SupportThreadStatus,
   WalletTransaction,
   WithdrawalStatus,
 } from '../types/bitveda';
@@ -58,7 +54,6 @@ type AdminTab =
   | 'requests'
   | 'buyRequests'
   | 'withdrawals'
-  | 'support'
   | 'payments'
   | 'customize';
 
@@ -69,7 +64,6 @@ interface AdminPanelProps {
   orders: SellOrder[];
   buyOrders: BuyOrder[];
   withdrawals: WalletTransaction[];
-  supportThreads: SupportThread[];
   paymentOptions: PaymentOption[];
   depositSettings: DepositSettings;
   buySettings: BuySettings;
@@ -90,10 +84,6 @@ interface AdminPanelProps {
   onDeleteBuyOrder: (buyOrderId: string) => void;
   onUpdateWithdrawal: (id: string, patch: { status?: WithdrawalStatus; adminNote?: string }) => void;
   onDeleteWithdrawal: (id: string) => void;
-  onSendSupportReply: (userId: string, text: string) => Promise<void>;
-  onMarkSupportRead: (userId: string) => void;
-  onUpdateSupportStatus: (userId: string, status: SupportThreadStatus) => Promise<void>;
-  onDeleteSupportThread: (userId: string) => Promise<void>;
   onSaveDepositSettings: (settings: DepositSettings) => void;
   onSaveBuySettings: (settings: BuySettings) => void;
   onSaveSiteSettings: (settings: SiteSettings) => Promise<void> | void;
@@ -168,7 +158,6 @@ export function AdminPanel({
   orders,
   buyOrders,
   withdrawals,
-  supportThreads,
   paymentOptions,
   depositSettings,
   buySettings,
@@ -186,10 +175,6 @@ export function AdminPanel({
   onDeleteBuyOrder,
   onUpdateWithdrawal,
   onDeleteWithdrawal,
-  onSendSupportReply,
-  onMarkSupportRead,
-  onUpdateSupportStatus,
-  onDeleteSupportThread,
   onSaveDepositSettings,
   onSaveBuySettings,
   onSaveSiteSettings,
@@ -565,8 +550,6 @@ export function AdminPanel({
     setOptionModalOpen(false);
   };
 
-  const unreadSupportCount = supportThreads.reduce((sum, t) => sum + t.unreadForAdmin, 0);
-
   const navItems: Array<{ id: AdminTab; label: string; icon: typeof LayoutDashboard; count?: number }> = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     {
@@ -586,12 +569,6 @@ export function AdminPanel({
       label: 'Withdrawals',
       icon: Wallet,
       count: pendingWithdrawalsCount,
-    },
-    {
-      id: 'support',
-      label: 'Support Chat',
-      icon: MessageCircle,
-      count: unreadSupportCount,
     },
     { id: 'payments', label: 'Payment Options', icon: CreditCard },
     { id: 'customize', label: 'Customize', icon: Palette },
@@ -630,7 +607,7 @@ export function AdminPanel({
           <p className="mt-2 text-sm leading-relaxed text-[#526075]">
             {userEmail
               ? `Signed in as ${userEmail}. Admin access is restricted to verified Bitveda administrator accounts (vikramsurat9@gmail.com).`
-              : 'Sign in with your verified administrator Google account (vikramsurat9@gmail.com) to manage deposit requests, wallet withdrawals, support replies, and site settings.'}
+              : 'Sign in with your verified administrator Google account (vikramsurat9@gmail.com) to manage deposit requests, wallet withdrawals, WhatsApp support, and site settings.'}
           </p>
           <div className="mt-6 flex flex-col gap-2.5">
             {!userEmail ? (
@@ -751,11 +728,9 @@ export function AdminPanel({
                         ? 'Buy Requests'
                         : activeTab === 'withdrawals'
                           ? 'Withdrawals'
-                          : activeTab === 'support'
-                            ? 'Support Chat'
-                            : activeTab === 'payments'
-                              ? 'Payment Options'
-                              : 'Customize'}
+                          : activeTab === 'payments'
+                            ? 'Payment Options'
+                            : 'Customize'}
                 </span>
               </p>
               <h1 className="truncate font-display text-lg font-extrabold text-[#0B1220]">
@@ -763,9 +738,8 @@ export function AdminPanel({
                 {activeTab === 'requests' && 'Deposit Requests'}
                 {activeTab === 'buyRequests' && 'Buy USDT Requests'}
                 {activeTab === 'withdrawals' && 'Wallet Withdrawals'}
-                {activeTab === 'support' && 'Support Chat & Replies'}
                 {activeTab === 'payments' && 'Payment Options, Rates & UPI QR'}
-                {activeTab === 'customize' && 'Customize Site Text & Images'}
+                {activeTab === 'customize' && 'Customize Site, Colors & WhatsApp Support'}
               </h1>
             </div>
 
@@ -1965,17 +1939,6 @@ export function AdminPanel({
                 </div>
               </form>
               </div>
-            )}
-
-            {/* SUPPORT CHAT TAB */}
-            {activeTab === 'support' && (
-              <SupportMessagesTab
-                threads={supportThreads}
-                onSendReply={onSendSupportReply}
-                onMarkRead={onMarkSupportRead}
-                onUpdateStatus={onUpdateSupportStatus}
-                onDeleteThread={onDeleteSupportThread}
-              />
             )}
 
             {/* CUSTOMIZE SITE TAB */}

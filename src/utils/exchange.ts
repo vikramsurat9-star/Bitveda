@@ -9,6 +9,7 @@ import type {
   SiteSettings,
   WalletTransaction,
 } from '../types/bitveda';
+import { DEFAULT_WHATSAPP_MESSAGE, isValidWhatsappNumber } from './whatsapp';
 
 export const BASE_RATES: Record<PayoutMethod, number> = {
   bank: 119.0,
@@ -64,6 +65,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   textColor: '#0B1220',
   footerBgColor: '#081024',
   walletBgColor: '#081024',
+  whatsappNumber: '',
+  whatsappMessage: DEFAULT_WHATSAPP_MESSAGE,
 };
 
 export interface ThemePreset {
@@ -757,6 +760,13 @@ export function validateSiteSettings(settings: SiteSettings): ValidationErrors<S
   checkColor(settings.textColor, 'textColor', 'Text color');
   checkColor(settings.footerBgColor, 'footerBgColor', 'Footer background color');
   checkColor(settings.walletBgColor, 'walletBgColor', 'Wallet background color');
+  if (!isValidWhatsappNumber(settings.whatsappNumber)) {
+    errors.whatsappNumber =
+      'Enter a valid WhatsApp number with country code (8 to 15 digits, e.g. 919876543210).';
+  }
+  if ((settings.whatsappMessage ?? '').trim().length > 300) {
+    errors.whatsappMessage = 'Pre-filled message must be 300 characters or fewer.';
+  }
   return errors;
 }
 

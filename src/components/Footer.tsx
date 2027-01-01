@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowRight, Check, Mail } from 'lucide-react';
 import { BitvedaWordmark } from './Icons';
 import { validateEmail } from '../utils/exchange';
+import { buildWhatsappSupportUrl } from '../utils/whatsapp';
 import type { LegalDocType, SiteSettings } from '../types/bitveda';
 
 interface FooterProps {
@@ -10,8 +11,8 @@ interface FooterProps {
   siteSettings?: SiteSettings;
   onSubscribe: (email: string) => void;
   onOpenLegal: (doc: LegalDocType) => void;
-  onOpenSupport: () => void;
   onOpenAdmin: () => void;
+  onOpenWhatsappInfo?: () => void;
 }
 
 export function Footer({
@@ -20,11 +21,15 @@ export function Footer({
   siteSettings,
   onSubscribe,
   onOpenLegal,
-  onOpenSupport,
   onOpenAdmin,
+  onOpenWhatsappInfo,
 }: FooterProps) {
   const [emailInput, setEmailInput] = useState(subscribedEmail ?? '');
   const [error, setError] = useState<string | null>(null);
+  const whatsappUrl = buildWhatsappSupportUrl(
+    siteSettings?.whatsappNumber,
+    siteSettings?.whatsappMessage
+  );
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -77,13 +82,24 @@ export function Footer({
                 </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={onOpenSupport}
-                  className="transition-colors hover:text-[#0B52F5]"
-                >
-                  Contact Support
-                </button>
+                {whatsappUrl ? (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-[#25D366]"
+                  >
+                    WhatsApp Support
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onOpenWhatsappInfo}
+                    className="text-left transition-colors hover:text-[#25D366]"
+                  >
+                    WhatsApp Support
+                  </button>
+                )}
               </li>
               {isAdmin && (
                 <li>

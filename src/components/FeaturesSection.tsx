@@ -29,9 +29,9 @@ const FEATURES: Array<{
   },
   {
     kicker: 'Always By Your Side',
-    title: '04. 24/7 Customer Support',
+    title: '04. 24/7 WhatsApp Support',
     description:
-      'Questions about a deposit, rate, or bank withdrawal? Reach the Bitveda support desk directly from the chat drawer anytime.',
+      'Questions about a deposit, rate, or bank withdrawal? Reach the Bitveda desk directly on WhatsApp Support anytime.',
     kind: 'support',
   },
 ];

@@ -13,8 +13,8 @@ import { SellOrderModal } from './components/SellOrderModal';
 import { BuyOrderModal } from './components/BuyOrderModal';
 import { AccountDrawer } from './components/AccountDrawer';
 import { WalletDrawer } from './components/WalletDrawer';
-import { SupportDrawer } from './components/SupportDrawer';
 import { LegalModal } from './components/LegalModal';
+import { WhatsAppButton } from './components/WhatsAppButton';
 import { AdminPanel } from './components/AdminPanel';
 import { FrontBannerCarousel } from './components/FrontBannerCarousel';
 import { HomeWalletSection } from './components/HomeWalletSection';
@@ -32,11 +32,8 @@ import {
   deleteBuyOrderFromDb,
   deleteOrderFromDb,
   deletePaymentOptionFromDb,
-  deleteSupportThread,
   deleteWithdrawalFromDb,
   ensureUserProfile,
-  markSupportThreadReadByAdmin,
-  markSupportThreadReadByUser,
   saveBannerSlideToDb,
   saveBuySettingsToDb,
   saveDepositSettingsToDb,
@@ -44,8 +41,6 @@ import {
   saveRateAlertToDb,
   saveSiteSettingsToDb,
   seedDefaultsToDb,
-  sendAdminSupportReply,
-  sendUserSupportMessage,
   settleOrderAndCreditWalletAtomic,
   subscribeBannerSlides,
   subscribeBuyOrders,
@@ -54,14 +49,10 @@ import {
   subscribeOrders,
   subscribePaymentOptions,
   subscribeSiteSettings,
-  subscribeSupportMessages,
-  subscribeSupportThreadsForAdmin,
-  subscribeUserSupportThread,
   subscribeWalletTransactions,
   updateBuyOrderInDb,
   updateBuyOrderWithWalletSync,
   updateOrderInDb,
-  updateSupportThreadStatus,
   updateWithdrawalInDb,
 } from './lib/firestoreRepo';
 import {
@@ -85,9 +76,6 @@ import type {
   PaymentOption,
   SellOrder,
   SiteSettings,
-  SupportMessage,
-  SupportThread,
-  SupportThreadStatus,
   UserAccount,
   WalletTransaction,
   WithdrawalStatus,
@@ -119,9 +107,6 @@ export default function App() {
   const [orders, setOrders] = useState<SellOrder[]>([]);
   const [buyOrders, setBuyOrders] = useState<BuyOrder[]>([]);
   const [walletTransactions, setWalletTransactions] = useState<WalletTransaction[]>([]);
-  const [supportThreads, setSupportThreads] = useState<SupportThread[]>([]);
-  const [userSupportThread, setUserSupportThread] = useState<SupportThread | null>(null);
-  const [userSupportMessages, setUserSupportMessages] = useState<SupportMessage[]>([]);
   const [paymentOptions, setPaymentOptions] = useState<PaymentOption[]>(DEFAULT_PAYMENT_OPTIONS);
   const [depositSettings, setDepositSettings] = useState<DepositSettings>(DEFAULT_DEPOSIT_SETTINGS);
   const [buySettings, setBuySettings] = useState<BuySettings>(DEFAULT_BUY_SETTINGS);
@@ -141,8 +126,8 @@ export default function App() {
   const [walletOpen, setWalletOpen] = useState(false);
   const [scanPayOpen, setScanPayOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [supportOpen, setSupportOpen] = useState(false);
   const [legalDoc, setLegalDoc] = useState<LegalDocType | null>(null);
+  const [whatsappInfoOpen, setWhatsappInfoOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<'sell' | 'buy' | 'account' | 'wallet' | 'scanPay' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -278,9 +263,6 @@ export default function App() {
         setOrders([]);
         setBuyOrders([]);
         setWalletTransactions([]);
-        setSupportThreads([]);
-        setUserSupportThread(null);
-        setUserSupportMessages([]);
         setBannerSlides([]);
         setAuthReady(true);
         return;
@@ -355,22 +337,6 @@ export default function App() {
       () => showToast('Unable to sync wallet transactions from Firestore.')
     );
 
-    const unsubUserThread = subscribeUserSupportThread(
-      firebaseUid,
-      (thread) => setUserSupportThread(thread),
-      () => {
-        // Ignore transient permission errors on thread bootstrap
-      }
-    );
-
-    const unsubUserMsgs = subscribeSupportMessages(
-      firebaseUid,
-      (msgs) => setUserSupportMessages(msgs),
-      () => {
-        // Ignore transient read errors
-      }
-    );
-
     const unsubBannerSlides = subscribeBannerSlides(
       (nextSlides) => setBannerSlides(nextSlides),
       () => {
@@ -378,21 +344,11 @@ export default function App() {
       }
     );
 
-    const unsubAdminThreads = isAdmin
-      ? subscribeSupportThreadsForAdmin(
-          (threads) => setSupportThreads(threads),
-          () => showToast('Unable to sync support chats from Firestore.')
-        )
-      : undefined;
-
     return () => {
       unsubOrders();
       unsubBuyOrders();
       unsubTx();
-      unsubUserThread();
-      unsubUserMsgs();
       unsubBannerSlides();
-      unsubAdminThreads?.();
     };
   }, [authReady, firebaseUid, isAdmin]);
 
@@ -784,39 +740,6 @@ export default function App() {
     }
   };
 
-  const handleSendUserChatMessage = async (text: string) => {
-    if (!user) return;
-    await sendUserSupportMessage(user, text);
-  };
-
-  const handleMarkUserChatRead = () => {
-    if (!firebaseUid || !userSupportThread || userSupportThread.unreadForUser <= 0) return;
-    void markSupportThreadReadByUser(firebaseUid).catch(() => {
-      // Non-blocking read marker
-    });
-  };
-
-  const handleSendAdminSupportReply = async (userId: string, text: string) => {
-    await sendAdminSupportReply(userId, user?.fullName || 'Bitveda Support', text);
-    showToast('Reply sent to user.');
-  };
-
-  const handleMarkSupportReadByAdmin = (userId: string) => {
-    void markSupportThreadReadByAdmin(userId).catch(() => {
-      // Non-blocking read marker
-    });
-  };
-
-  const handleUpdateSupportStatus = async (userId: string, status: SupportThreadStatus) => {
-    await updateSupportThreadStatus(userId, status);
-    showToast(status === 'resolved' ? 'Conversation marked resolved.' : 'Conversation reopened.');
-  };
-
-  const handleDeleteSupportThread = async (userId: string) => {
-    await deleteSupportThread(userId);
-    showToast('Conversation deleted.');
-  };
-
   const handleSwitchAdminAccount = async () => {
     try {
       await signOut(auth);
@@ -839,7 +762,6 @@ export default function App() {
           orders={orders}
           buyOrders={buyOrders}
           withdrawals={withdrawalRecords}
-          supportThreads={supportThreads}
           paymentOptions={paymentOptions}
           depositSettings={depositSettings}
           buySettings={buySettings}
@@ -857,10 +779,6 @@ export default function App() {
           onDeleteBuyOrder={handleDeleteBuyOrder}
           onUpdateWithdrawal={handleUpdateWithdrawal}
           onDeleteWithdrawal={handleDeleteWithdrawal}
-          onSendSupportReply={handleSendAdminSupportReply}
-          onMarkSupportRead={handleMarkSupportReadByAdmin}
-          onUpdateSupportStatus={handleUpdateSupportStatus}
-          onDeleteSupportThread={handleDeleteSupportThread}
           onSaveDepositSettings={handleSaveDepositSettings}
           onSaveBuySettings={handleSaveBuySettings}
           onSaveSiteSettings={handleSaveSiteSettings}
@@ -990,7 +908,11 @@ export default function App() {
             </div>
           </section>
         )}
-        <FaqSection onOpenSupport={() => setSupportOpen(true)} />
+        <FaqSection
+          whatsappNumber={siteSettings.whatsappNumber}
+          whatsappMessage={siteSettings.whatsappMessage}
+          onOpenWhatsappInfo={() => setWhatsappInfoOpen(true)}
+        />
       </main>
 
       <Footer
@@ -999,8 +921,8 @@ export default function App() {
         siteSettings={siteSettings}
         onSubscribe={handleSubscribe}
         onOpenLegal={(doc) => setLegalDoc(doc)}
-        onOpenSupport={() => setSupportOpen(true)}
         onOpenAdmin={handleOpenAdmin}
+        onOpenWhatsappInfo={() => setWhatsappInfoOpen(true)}
       />
 
       <AuthModal
@@ -1114,18 +1036,13 @@ export default function App() {
         onStartBuyOrder={() => setBuyOpen(true)}
       />
 
-      <SupportDrawer
-        open={supportOpen}
-        user={user}
-        liveMessages={userSupportMessages}
-        unreadCount={userSupportThread?.unreadForUser ?? 0}
-        onToggle={setSupportOpen}
-        onOpenAuth={() => {
-          setPendingAction(null);
-          setAuthOpen(true);
-        }}
-        onSendMessage={handleSendUserChatMessage}
-        onMarkRead={handleMarkUserChatRead}
+      <WhatsAppButton
+        whatsappNumber={siteSettings.whatsappNumber}
+        whatsappMessage={siteSettings.whatsappMessage}
+        isAdmin={isAdmin}
+        infoOpen={whatsappInfoOpen}
+        onToggleInfo={setWhatsappInfoOpen}
+        onOpenAdmin={handleOpenAdmin}
       />
 
       <LegalModal docType={legalDoc} onClose={() => setLegalDoc(null)} />

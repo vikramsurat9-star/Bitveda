@@ -1,15 +1,25 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronsUpDown, Headphones, MessageCircle, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronsUpDown, Search, X } from 'lucide-react';
 import { FAQ_ITEMS } from '../data/content';
 import { filterFaqs } from '../utils/exchange';
+import { buildWhatsappSupportUrl, formatWhatsappDisplay } from '../utils/whatsapp';
+import { WhatsAppIcon } from './WhatsAppButton';
 
 interface FaqSectionProps {
-  onOpenSupport: () => void;
+  whatsappNumber?: string;
+  whatsappMessage?: string;
+  onOpenWhatsappInfo?: () => void;
 }
 
-export function FaqSection({ onOpenSupport }: FaqSectionProps) {
+export function FaqSection({
+  whatsappNumber,
+  whatsappMessage,
+  onOpenWhatsappInfo,
+}: FaqSectionProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedIds, setExpandedIds] = useState<string[]>(['faq-1']);
+  const whatsappUrl = buildWhatsappSupportUrl(whatsappNumber, whatsappMessage);
+  const displayNumber = formatWhatsappDisplay(whatsappNumber);
 
   const filteredFaqs = filterFaqs(FAQ_ITEMS, searchQuery);
   const allExpanded =
@@ -160,29 +170,43 @@ export function FaqSection({ onOpenSupport }: FaqSectionProps) {
           </div>
 
           {/* Still Have Questions Banner */}
-          <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-2xl border border-blue-100 bg-[#F4F8FF] p-6 sm:flex-row sm:items-center sm:p-7">
+          <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 sm:flex-row sm:items-center sm:p-7">
             <div className="flex items-start gap-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0B52F5] text-white shadow-sm">
-                <Headphones className="h-5 w-5" aria-hidden="true" />
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#25D366] text-white shadow-sm">
+                <WhatsAppIcon className="h-5 w-5" />
               </span>
               <div>
                 <h3 className="font-display text-lg font-bold text-[#0B1220]">
                   Still have questions?
                 </h3>
                 <p className="mt-1 text-sm text-[#526075]">
-                  Contact Bitveda support for assistance with USDT deposits, rates, or INR payouts.
+                  {whatsappUrl
+                    ? `Message Bitveda on WhatsApp${displayNumber ? ` (${displayNumber})` : ''} for help with USDT deposits, rates, or INR payouts.`
+                    : 'Reach Bitveda on WhatsApp Support for help with USDT deposits, rates, or INR payouts.'}
                 </p>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenSupport}
-              className="inline-flex h-11 items-center gap-2 whitespace-nowrap shrink-0 rounded-full bg-[#0B52F5] px-6 text-sm font-semibold text-white shadow-cta transition-colors hover:bg-[#0842CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B52F5] focus-visible:ring-offset-2"
-            >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Contact Support</span>
-            </button>
+            {whatsappUrl ? (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-2 whitespace-nowrap shrink-0 rounded-full bg-[#25D366] px-6 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(37,211,102,0.55)] transition-colors hover:bg-[#1EBE5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+                <span>Chat on WhatsApp</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenWhatsappInfo}
+                className="inline-flex h-11 items-center gap-2 whitespace-nowrap shrink-0 rounded-full bg-[#25D366] px-6 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(37,211,102,0.55)] transition-colors hover:bg-[#1EBE5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+                <span>WhatsApp Support</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -202,7 +202,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     number: '07',
     question: 'What are the minimum and maximum USDT conversion amounts?',
     answer:
-      'Single conversion orders start at 10 USDT and go up to 50,000 USDT per request. For higher-volume OTC desk settlements, reach out through the Support drawer with your preferred size and payout rail.',
+      'Single conversion orders start at 10 USDT and go up to 50,000 USDT per request. For higher-volume OTC desk settlements, reach out via WhatsApp Support with your preferred size and payout rail.',
     keywords: ['minimum', 'maximum', 'limit', 'amount', 'otc', 'volume'],
   },
   {
@@ -226,8 +226,8 @@ export const FAQ_ITEMS: FaqItem[] = [
     number: '10',
     question: 'What should I do if my USDT deposit or INR withdrawal is delayed?',
     answer:
-      'Start by checking your order status inside the Account Drawer and confirming the TRC20 transaction hash on a TRON block explorer. Double-check your submitted UPI ID or bank account/IFSC details. If the order still needs attention, contact Bitveda Support with your order reference ID.',
-    keywords: ['delay', 'delayed', 'stuck', 'support', 'help', 'hash', 'pending'],
+      'Start by checking your order status inside the Account Drawer and confirming the TRC20 transaction hash on a TRON block explorer. Double-check your submitted UPI ID or bank account/IFSC details. If the order still needs attention, contact Bitveda on WhatsApp Support with your order reference ID.',
+    keywords: ['delay', 'delayed', 'stuck', 'support', 'whatsapp', 'help', 'hash', 'pending'],
   },
 ];
 

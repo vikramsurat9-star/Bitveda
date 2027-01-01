@@ -88,6 +88,8 @@ export interface SiteSettings {
   textColor: string;
   footerBgColor: string;
   walletBgColor: string;
+  whatsappNumber: string;
+  whatsappMessage: string;
 }
 
 export interface BannerSlide {

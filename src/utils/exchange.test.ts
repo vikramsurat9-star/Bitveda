@@ -406,6 +406,8 @@ test('validateSiteSettings guards brand name, hero title, HTTPS image URLs, and 
     accentColor: '#123',
     footerBgColor: '#GGGGGG',
     walletBgColor: 'not-a-hex',
+    whatsappNumber: '12345',
+    whatsappMessage: 'x'.repeat(305),
   });
   assert.ok(bad.brandName);
   assert.ok(bad.heroTitle);
@@ -416,6 +418,8 @@ test('validateSiteSettings guards brand name, hero title, HTTPS image URLs, and 
   assert.ok(bad.accentColor);
   assert.ok(bad.footerBgColor);
   assert.ok(bad.walletBgColor);
+  assert.ok(bad.whatsappNumber);
+  assert.ok(bad.whatsappMessage);
   assert.equal(isValidHexColor('#0B52F5'), true);
   assert.equal(isValidHexColor('0B52F5'), false);
   assert.equal(isLightHexColor('#FFFFFF'), true);

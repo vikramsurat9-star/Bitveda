@@ -142,6 +142,7 @@ service cloud.firestore {
           'footerTagline', 'footerCopyright',
           'primaryColor', 'primaryHoverColor', 'accentColor',
           'backgroundColor', 'surfaceColor', 'textColor', 'footerBgColor', 'walletBgColor',
+          'whatsappNumber', 'whatsappMessage',
           'updatedAt'
         ])
         && isValidString(data.brandName, 2, 40)
@@ -166,6 +167,8 @@ service cloud.firestore {
         && isOptionalHexColor(data, 'textColor')
         && isOptionalHexColor(data, 'footerBgColor')
         && isOptionalHexColor(data, 'walletBgColor')
+        && (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 15 && data.whatsappNumber.matches('^$|^[1-9][0-9]{7,14}$')))
+        && isOptionalString(data, 'whatsappMessage', 300)
         && data.updatedAt is timestamp;
     }
 

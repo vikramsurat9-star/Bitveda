@@ -205,6 +205,8 @@
         "textColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "footerBgColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "walletBgColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "whatsappNumber": { "type": "string", "maxLength": 15, "pattern": "^$|^[1-9][0-9]{7,14}$" },
+        "whatsappMessage": { "type": "string", "maxLength": 300 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [

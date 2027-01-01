@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, Image as ImageIcon, Palette, RotateCcw } from 'lucide-react';
+import { Check, ExternalLink, Image as ImageIcon, Palette, RotateCcw } from 'lucide-react';
 import {
   DEFAULT_SITE_SETTINGS,
   deriveHoverHex,
@@ -9,6 +9,12 @@ import {
   validateSiteSettings,
   type ValidationErrors,
 } from '../utils/exchange';
+import {
+  buildWhatsappSupportUrl,
+  formatWhatsappDisplay,
+  normalizeWhatsappNumber,
+} from '../utils/whatsapp';
+import { WhatsAppIcon } from './WhatsAppButton';
 import type { SiteSettings } from '../types/bitveda';
 
 interface CustomizeSiteTabProps {
@@ -141,6 +147,8 @@ export function CustomizeSiteTab({ siteSettings, onSaveSiteSettings }: Customize
         textColor: form.textColor.trim().toUpperCase(),
         footerBgColor: form.footerBgColor.trim().toUpperCase(),
         walletBgColor: form.walletBgColor.trim().toUpperCase(),
+        whatsappNumber: normalizeWhatsappNumber(form.whatsappNumber),
+        whatsappMessage: form.whatsappMessage.trim(),
       });
       setSaved(true);
       window.setTimeout(() => setSaved(false), 2500);
@@ -189,6 +197,129 @@ export function CustomizeSiteTab({ siteSettings, onSaveSiteSettings }: Customize
           </button>
         </div>
       </div>
+
+      {/* WhatsApp Support Settings */}
+      {(() => {
+        const previewUrl = buildWhatsappSupportUrl(form.whatsappNumber, form.whatsappMessage);
+        const formatted = formatWhatsappDisplay(form.whatsappNumber);
+        return (
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="space-y-4 rounded-2xl border border-emerald-200 bg-white p-6 lg:col-span-8">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#25D366] text-white">
+                    <WhatsAppIcon className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-sm font-bold text-[#0B1220]">
+                      WhatsApp Support
+                    </h3>
+                    <p className="text-[11px] text-[#526075]">
+                      Updates the floating WhatsApp button, FAQ banner, and footer link for all users.
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                    previewUrl
+                      ? 'border-emerald-200 bg-emerald-50 text-[#059669]'
+                      : 'border-slate-200 bg-slate-50 text-[#526075]'
+                  }`}
+                >
+                  {previewUrl ? 'Active on site' : 'Pending number'}
+                </span>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="site-whatsapp-number"
+                    className="block text-xs font-semibold text-[#0B1220]"
+                  >
+                    WhatsApp Number (with country code)
+                  </label>
+                  <input
+                    id="site-whatsapp-number"
+                    type="tel"
+                    inputMode="tel"
+                    maxLength={20}
+                    value={form.whatsappNumber}
+                    onChange={(e) => updateField('whatsappNumber', e.target.value)}
+                    placeholder="e.g. 919876543210"
+                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-[#0B1220] outline-none focus:border-[#25D366] focus:bg-white"
+                  />
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Digits only with country code (e.g. 91 for India). Save to connect all WhatsApp buttons directly to your chat.
+                  </p>
+                  {errors.whatsappNumber && (
+                    <p className="mt-1 text-xs text-rose-600" role="alert">
+                      {errors.whatsappNumber}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="site-whatsapp-message"
+                    className="block text-xs font-semibold text-[#0B1220]"
+                  >
+                    Default Pre-filled Message
+                  </label>
+                  <input
+                    id="site-whatsapp-message"
+                    type="text"
+                    maxLength={300}
+                    value={form.whatsappMessage}
+                    onChange={(e) => updateField('whatsappMessage', e.target.value)}
+                    placeholder="Hello Bitveda Support, I need help..."
+                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-[#0B1220] outline-none focus:border-[#25D366] focus:bg-white"
+                  />
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Automatically filled when a user taps WhatsApp.
+                  </p>
+                  {errors.whatsappMessage && (
+                    <p className="mt-1 text-xs text-rose-600" role="alert">
+                      {errors.whatsappMessage}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-4">
+              <div>
+                <p className="text-[11px] font-semibold tracking-[0.06em] text-[#526075] uppercase">
+                  Live WhatsApp Preview
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  {formatted || 'Enter a number to enable WhatsApp support.'}
+                </p>
+              </div>
+              <div className="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/60 p-4 text-center">
+                {previewUrl ? (
+                  <div className="space-y-3">
+                    <a
+                      href={previewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1EBE5D]"
+                    >
+                      <WhatsAppIcon className="h-4 w-4" />
+                      <span>Test WhatsApp Link</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                    <p className="truncate font-mono text-[10px] text-[#526075]">{previewUrl}</p>
+                  </div>
+                ) : (
+                  <p className="py-2 text-xs text-[#526075]">
+                    WhatsApp Support buttons are visible to all users. Save a valid number with country code (e.g. <span className="font-mono">919876543210</span>) to open direct chat.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Site Colors & Theme */}
       <div className="grid gap-6 lg:grid-cols-12">

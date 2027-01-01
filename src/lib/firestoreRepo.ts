@@ -37,6 +37,7 @@ import {
   DEFAULT_SITE_SETTINGS,
   generateReferralCode,
 } from '../utils/exchange';
+import { normalizeWhatsappNumber } from '../utils/whatsapp';
 import type {
   BannerSlide,
   BuyOrder,
@@ -412,6 +413,11 @@ export function subscribeSiteSettings(
         walletBgColor: String(
           d.walletBgColor ?? d.footerBgColor ?? DEFAULT_SITE_SETTINGS.walletBgColor
         ),
+        whatsappNumber: typeof d.whatsappNumber === 'string' ? normalizeWhatsappNumber(d.whatsappNumber) : '',
+        whatsappMessage:
+          typeof d.whatsappMessage === 'string'
+            ? d.whatsappMessage
+            : DEFAULT_SITE_SETTINGS.whatsappMessage,
       });
     },
     (error) => {
@@ -450,6 +456,8 @@ export async function saveSiteSettingsToDb(settings: SiteSettings): Promise<void
       textColor: clampStr(settings.textColor, 7).toUpperCase(),
       footerBgColor: clampStr(settings.footerBgColor, 7).toUpperCase(),
       walletBgColor: clampStr(settings.walletBgColor, 7).toUpperCase(),
+      whatsappNumber: normalizeWhatsappNumber(settings.whatsappNumber),
+      whatsappMessage: clampStr(settings.whatsappMessage, 300),
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
