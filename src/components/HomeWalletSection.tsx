@@ -16,6 +16,7 @@ import {
   isLightHexColor,
   normalizeHexColor,
 } from '../utils/exchange';
+import { TiltCard3D } from './TiltCard3D';
 import type { UserAccount, WalletTransaction } from '../types/bitveda';
 
 interface HomeWalletSectionProps {
@@ -103,15 +104,18 @@ export function HomeWalletSection({
     return (
       <section
         aria-label="INR Wallet"
-        className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-5 lg:px-8"
+        className="mx-auto max-w-6xl px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8"
       >
-        <div
-          data-testid="home-wallet-card"
-          style={{ backgroundColor: safeBg }}
-          className={`rounded-2xl px-5 py-4 shadow-card-soft sm:px-7 sm:py-5 ${
-            isLight ? 'border border-slate-200/80' : ''
-          } ${headingText}`}
-        >
+        <TiltCard3D maxTilt={2.2} glareOpacity={isLight ? 0.18 : 0.12} className="rounded-2xl">
+          <div
+            data-testid="home-wallet-card"
+            style={{ backgroundColor: safeBg }}
+            className={`rounded-2xl px-5 py-4 sm:px-7 sm:py-4.5 ${
+              isLight
+                ? 'bv-3d-wallet-sheen-light border border-slate-200/80'
+                : 'bv-3d-wallet-sheen border border-white/10'
+            } ${headingText}`}
+          >
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-3.5">
               <div
@@ -164,23 +168,27 @@ export function HomeWalletSection({
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        </TiltCard3D>
       </section>
     );
   }
 
   return (
-    <section
-      aria-label="Your INR Wallet"
-      className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-5 lg:px-8"
-    >
-      <div
-        data-testid="home-wallet-card"
-        style={{ backgroundColor: safeBg }}
-        className={`rounded-2xl px-5 py-5 shadow-card-soft sm:px-7 sm:py-6 ${
-          isLight ? 'border border-slate-200/80' : ''
-        } ${headingText}`}
+      <section
+        aria-label="Your INR Wallet"
+        className="mx-auto max-w-6xl px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8"
       >
+        <TiltCard3D maxTilt={2.2} glareOpacity={isLight ? 0.18 : 0.12} className="rounded-2xl">
+          <div
+            data-testid="home-wallet-card"
+            style={{ backgroundColor: safeBg }}
+            className={`rounded-2xl px-5 py-5 sm:px-7 sm:py-6 ${
+              isLight
+                ? 'bv-3d-wallet-sheen-light border border-slate-200/80'
+                : 'bv-3d-wallet-sheen border border-white/10'
+            } ${headingText}`}
+          >
         {/* Top Row: Balance + Quick Actions */}
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-3.5 sm:items-center">
@@ -334,7 +342,8 @@ export function HomeWalletSection({
             </ul>
           )}
         </div>
-      </div>
-    </section>
-  );
+        </div>
+        </TiltCard3D>
+      </section>
+    );
 }

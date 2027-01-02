@@ -51,7 +51,7 @@ export function FeaturesSection() {
           {FEATURES.map((item) => (
             <article
               key={item.title}
-              className="flex items-start justify-between gap-6 rounded-3xl border border-slate-200/80 bg-[#FAFCFF] p-7 transition-colors hover:border-blue-200"
+              className="bv-3d-card bv-3d-hover-lift flex items-start justify-between gap-6 rounded-3xl border border-slate-200/80 bg-[#FAFCFF] p-7 hover:border-blue-200"
             >
               <div>
                 <p className="text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">

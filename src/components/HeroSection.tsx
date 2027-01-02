@@ -7,6 +7,8 @@ import {
   formatRateDigits,
   formatUsdt,
 } from '../utils/exchange';
+import { Hero3DScene } from './Hero3DScene';
+import { TiltCard3D } from './TiltCard3D';
 import type { BuySettings, DepositSettings, PaymentOption, SiteSettings } from '../types/bitveda';
 
 export type TradeMode = 'sell' | 'buy';
@@ -48,20 +50,22 @@ function RateDigitRow({
       ? 'shadow-[0_2px_6px_-2px_rgba(5,150,105,0.14)]'
       : 'shadow-[0_2px_6px_-2px_rgba(11,82,245,0.12)]';
 
+  const depthClass = accent === 'emerald' ? 'bv-3d-digit-accent' : 'bv-3d-digit';
+
   return (
     <div>
       <p className={`text-[11px] font-semibold tracking-[0.06em] uppercase ${textColor}`}>
         {label}
       </p>
-      <div className="mt-2 flex items-center gap-1" aria-label={`${label}: ₹${rate.toFixed(2)}`}>
-        <span className={`mr-0.5 font-mono text-2xl font-bold ${textColor}`} aria-hidden="true">
+      <div className="mt-1.5 flex items-center gap-0.5 sm:gap-1" aria-label={`${label}: ₹${rate.toFixed(2)}`}>
+        <span className={`mr-0.5 font-mono text-xl font-bold sm:text-2xl ${textColor}`} aria-hidden="true">
           ₹
         </span>
         {digits.map((char, idx) =>
           char === '.' ? (
             <span
               key={`dot-${idx}`}
-              className={`px-0.5 font-mono text-2xl font-bold ${textColor}`}
+              className={`px-0.5 font-mono text-xl font-bold sm:text-2xl ${textColor}`}
               aria-hidden="true"
             >
               .
@@ -69,7 +73,7 @@ function RateDigitRow({
           ) : (
             <span
               key={`${char}-${idx}`}
-              className={`rate-digit-cell inline-flex h-11 w-8 items-center justify-center rounded-lg border bg-white text-xl font-bold sm:w-9 ${borderColor} ${textColor} ${shadowColor}`}
+              className={`rate-digit-cell ${depthClass} inline-flex h-10 w-7 items-center justify-center rounded-lg border bg-white text-lg font-bold sm:h-11 sm:w-9 sm:text-xl ${borderColor} ${textColor} ${shadowColor}`}
               aria-hidden="true"
             >
               {char}
@@ -141,81 +145,90 @@ export function HeroSection({
   };
 
   return (
-    <section id="home" className="hero-atmosphere border-b border-slate-100">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left column: Value proposition + live rates */}
-          <div className="lg:col-span-7">
-            <p className="text-sm font-semibold text-[#0B52F5]">
-              {siteSettings?.heroEyebrow || `USDT (${depositSettings.networkLabel}) ↔ INR Exchange Desk · India`}
-            </p>
+    <section id="home" className="hero-atmosphere overflow-x-clip border-b border-slate-100">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-8">
+        <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Left column: Value proposition + live 3D rate tiles + interactive 3D vault */}
+          <div className="flex min-w-0 flex-col justify-between lg:col-span-7">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#0B52F5] sm:text-sm">
+                {siteSettings?.heroEyebrow || `USDT (${depositSettings.networkLabel}) ↔ INR Exchange Desk · India`}
+              </p>
 
-            <h1 className="mt-4 max-w-xl text-balance font-display text-[clamp(2.35rem,4.4vw,3.75rem)] leading-[1.08] font-extrabold tracking-[-0.03em] text-[#0B1220]">
-              {siteSettings?.heroTitle || 'Buy & Sell USDT.'}{' '}
-              {siteSettings?.heroHighlight !== '' && (
-                <span className="text-[#0B52F5]">
-                  {siteSettings?.heroHighlight || 'Instant UPI & Bank Settlements.'}
-                </span>
-              )}
-            </h1>
+              <h1 className="mt-2 max-w-2xl text-balance font-display text-[clamp(1.85rem,3.1vw,2.75rem)] leading-[1.1] font-extrabold tracking-[-0.03em] text-[#0B1220]">
+                {siteSettings?.heroTitle || 'Buy & Sell USDT.'}{' '}
+                {siteSettings?.heroHighlight !== '' && (
+                  <span className="text-[#0B52F5]">
+                    {siteSettings?.heroHighlight || 'Instant UPI & Bank Settlements.'}
+                  </span>
+                )}
+              </h1>
 
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-[#526075] sm:text-[17px]">
-              {siteSettings?.heroSubtitle ||
-                'Convert Tether (USDT) to INR or buy USDT directly via UPI QR at live admin-managed rates with transparent platform fees.'}
-            </p>
+              <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#526075] sm:text-[15px]">
+                {siteSettings?.heroSubtitle ||
+                  'Convert Tether (USDT) to INR or buy USDT directly via UPI QR at live admin-managed rates with transparent platform fees.'}
+              </p>
 
-            {/* Live Sell + Buy Rate Displays */}
-            <div className="mt-8 flex flex-wrap gap-7 sm:gap-9">
-              {activeOptions.slice(0, 2).map((opt) => (
-                <RateDigitRow key={opt.id} label={`Sell ${opt.label}`} rate={opt.rate} />
-              ))}
-              <RateDigitRow label="Buy USDT (UPI)" rate={buySettings.buyRate} accent="emerald" />
+              {/* Live Sell + Buy Rate Displays */}
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-4 sm:gap-x-8">
+                {activeOptions.slice(0, 2).map((opt) => (
+                  <RateDigitRow key={opt.id} label={`Sell ${opt.label}`} rate={opt.rate} />
+                ))}
+                <RateDigitRow label="Buy USDT (UPI)" rate={buySettings.buyRate} accent="emerald" />
+              </div>
+
+              <p className="mt-2 text-xs text-slate-500">
+                Live desk rates · Sell {depositSettings.minUsdt}–
+                {depositSettings.maxUsdt.toLocaleString('en-US')} USDT · Buy{' '}
+                {formatInr(buySettings.minBuyInr)}–{formatInr(buySettings.maxBuyInr)} ·{' '}
+                {depositSettings.networkLabel}
+              </p>
+
+              {/* 3 Highlight Items */}
+              <div className="mt-4 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="flex items-start gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#0B52F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_10px_-6px_rgba(11,82,245,0.4)]">
+                    <Zap className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#0B1220]">Instant UPI / IMPS</p>
+                    <p className="text-[11px] text-[#526075]">QR &amp; bank routing</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#0B52F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_10px_-6px_rgba(11,82,245,0.4)]">
+                    <Percent className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#0B1220]">
+                      {activeFee === 0 ? 'Zero Platform Fees' : `${activeFee}% Platform Fee`}
+                    </p>
+                    <p className="text-[11px] text-[#526075]">Transparent quote</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#0B52F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_10px_-6px_rgba(11,82,245,0.4)]">
+                    <Headphones className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#0B1220]">24/7 Support Desk</p>
+                    <p className="text-[11px] text-[#526075]">Guided settlement</p>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <p className="mt-3 text-xs text-slate-500">
-              Live desk rates · Sell {depositSettings.minUsdt}–
-              {depositSettings.maxUsdt.toLocaleString('en-US')} USDT · Buy{' '}
-              {formatInr(buySettings.minBuyInr)}–{formatInr(buySettings.maxBuyInr)} ·{' '}
-              {depositSettings.networkLabel}
-            </p>
-
-            {/* 3 Highlight Items */}
-            <div className="mt-9 grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#0B52F5]">
-                  <Zap className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-[#0B1220]">Instant UPI / IMPS</p>
-                  <p className="text-xs text-[#526075]">QR &amp; bank routing</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#0B52F5]">
-                  <Percent className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-[#0B1220]">
-                    {activeFee === 0 ? 'Zero Platform Fees' : `${activeFee}% Platform Fee`}
-                  </p>
-                  <p className="text-xs text-[#526075]">Transparent quote</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#0B52F5]">
-                  <Headphones className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-[#0B1220]">24/7 Support Desk</p>
-                  <p className="text-xs text-[#526075]">Guided settlement</p>
-                </div>
-              </div>
-            </div>
+            {/* Live Interactive Three.js 3D USDT ↔ INR Exchange Vault */}
+            <Hero3DScene
+              primaryColor={siteSettings?.primaryColor}
+              accentColor={siteSettings?.accentColor}
+              className="mt-5 h-[230px] w-full min-w-0 max-w-full sm:h-[260px] lg:h-[258px]"
+            />
 
             {showHeroImage && (
-              <div className="mt-8 max-w-xl overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+              <div className="mt-5 max-w-xl overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
                 <img
                   src={customHeroUrl}
                   alt={siteSettings?.heroImageAlt || 'Featured exchange banner'}
@@ -226,9 +239,10 @@ export function HeroSection({
             )}
           </div>
 
-          {/* Right column: Interactive Conversion Calculator */}
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-card-soft sm:p-7">
+          {/* Right column: Interactive Conversion Calculator with subtle 3D tilt depth */}
+          <div className="flex min-w-0 items-center lg:col-span-5">
+            <TiltCard3D maxTilt={2.2} glareOpacity={0.1} className="w-full min-w-0 rounded-3xl">
+              <div className="bv-3d-card rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7">
               {/* Primary Trade Mode Toggle: Sell USDT / Buy USDT */}
               <div
                 role="tablist"
@@ -523,6 +537,7 @@ export function HeroSection({
                 </>
               )}
             </div>
+            </TiltCard3D>
           </div>
         </div>
       </div>

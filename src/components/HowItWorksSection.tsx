@@ -67,10 +67,10 @@ export function HowItWorksSection({ onStartSelling }: HowItWorksSectionProps) {
             {STEPS.map((step) => (
               <article
                 key={step.num}
-                className={`flex items-start gap-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_12px_30px_-20px_rgba(11,18,32,0.16)] ${step.offset}`}
+                className={`bv-3d-card bv-3d-hover-lift flex items-start gap-5 rounded-2xl border border-slate-200/80 bg-white p-6 ${step.offset}`}
               >
                 <span
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-base font-bold text-white ${step.bg}`}
+                  className={`bv-3d-medallion flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-base font-bold text-white ${step.bg}`}
                 >
                   {step.num}
                 </span>

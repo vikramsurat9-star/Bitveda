@@ -47,7 +47,7 @@ export function ReferralSection({ onGetReferralLink }: ReferralSectionProps) {
           </div>
 
           {/* Interactive quick estimator */}
-          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#111C36] p-5">
+          <div className="bv-3d-card-dark w-full max-w-sm rounded-2xl border border-white/10 bg-[#111C36] p-5">
             <div className="flex items-center justify-between text-xs text-slate-300">
               <label htmlFor="ref-volume-slider">Monthly Network Volume</label>
               <span className="font-mono font-semibold text-white">
@@ -80,7 +80,7 @@ export function ReferralSection({ onGetReferralLink }: ReferralSectionProps) {
             return (
               <article
                 key={tier.id}
-                className="flex flex-col rounded-2xl border border-white/10 bg-[#0F1933] p-5 transition-colors hover:border-blue-400/40"
+                className="bv-3d-card-dark flex flex-col rounded-2xl border border-white/10 bg-[#0F1933] p-5 transition-transform duration-200 hover:-translate-y-1 hover:border-blue-400/40"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span

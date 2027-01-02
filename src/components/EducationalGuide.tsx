@@ -83,7 +83,7 @@ export function EducationalGuide() {
         <div className="mt-8 grid gap-4 md:grid-cols-5">
           {PIPELINE_STEPS.map((item, idx) => (
             <div key={item.title} className="relative flex flex-col">
-              <div className="flex h-full flex-col rounded-2xl border border-slate-200/90 bg-white p-5 text-center transition-colors hover:border-blue-200">
+              <div className="bv-3d-card bv-3d-hover-lift flex h-full flex-col rounded-2xl border border-slate-200/90 bg-white p-5 text-center hover:border-blue-200">
                 <span className="text-[11px] font-semibold tracking-[0.06em] text-[#0B52F5] uppercase">
                   {item.kicker}
                 </span>
